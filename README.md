@@ -1,4 +1,4 @@
-# Enterprise Crypto Analytics & Prediction Platform
+# Crypto Analytics & Prediction Platform
 
 An end-to-end microservices-based platform designed for high-frequency cryptocurrency data ingestion, exploratory data analysis (EDA), and machine learning-driven price forecasting. Built with a modern tech stack focusing on scalability, security, and academic rigor.
 
