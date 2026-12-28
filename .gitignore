@@ -1,0 +1,13 @@
+# Build
+backend/target/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+
+# Εκπαιδευμένα μοντέλα: φτιάχνονται με το ml-service/train.py
+ml-service/models/
+
+# Κλειδιά και τοπικές ρυθμίσεις
+.env
+.idea/
+.vscode/

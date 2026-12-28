@@ -1,14 +1,15 @@
+from typing import List
+
 import numpy as np
-from sklearn.preprocessing import MinMaxScaler
-import joblib
 
-def scale_data(prices: List[float], symbol: str):
-    """Κανονικοποίηση δεδομένων με χρήση του αποθηκευμένου Scaler."""
-    data = np.array(prices).reshape(-1, 1)
-    # Φορτώνουμε τον scaler που δημιουργήθηκε κατά το training
-    scaler = joblib.load(f"models/{symbol}_scaler.pkl")
-    return scaler.transform(data), scaler
+WINDOW = 60  # ωριαίες τιμές κλεισίματος ανά πρόβλεψη
 
-def prepare_sequence(scaled_data, window_size=60):
-    """Μετατροπή σε 3D σχήμα για Deep Learning (Samples, TimeSteps, Features)."""
-    return scaled_data.reshape(1, window_size, 1)
+
+def to_returns(prices: List[float]) -> np.ndarray:
+    """Λογαριθμικές μεταβολές. Δεν εξαρτώνται από το επίπεδο της τιμής, άρα ισχύουν και σε νέα υψηλά."""
+    return np.diff(np.log(np.asarray(prices, dtype="float64")))
+
+
+def to_input(scaled_returns: np.ndarray, algo: str) -> np.ndarray:
+    """Σχήμα (Samples, TimeSteps, Features) για LSTM/GRU, (Samples, Features) για Random Forest."""
+    return scaled_returns[..., np.newaxis] if algo in ("lstm", "gru") else scaled_returns

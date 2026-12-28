@@ -13,6 +13,16 @@ public interface CryptoRepository extends JpaRepository<CryptoPrice, Long> {
     // Για το ML Window (τελευταίες 60 τιμές)
     List<CryptoPrice> findTop60BySymbolOrderByTimestampDesc(String symbol);
 
+    // Οι τελευταίες 60 τιμές κλεισίματος, από την παλαιότερη στη νεότερη
+    default List<Double> findRecentPrices(String symbol) {
+        return findTop60BySymbolOrderByTimestampDesc(symbol).reversed().stream()
+                .map(CryptoPrice::getClose)
+                .toList();
+    }
+
+    // Για το γράφημα του dashboard
+    List<CryptoPrice> findTop300BySymbolOrderByTimestampDesc(String symbol);
+
     // Για το EDA (ιστορικά δεδομένα)
     List<CryptoPrice> findAllBySymbolOrderByTimestampDesc(String symbol);
 }

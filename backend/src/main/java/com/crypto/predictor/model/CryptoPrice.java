@@ -5,7 +5,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "crypto_prices")
+@Table(name = "crypto_prices", indexes = @Index(columnList = "symbol, recorded_at"))
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
