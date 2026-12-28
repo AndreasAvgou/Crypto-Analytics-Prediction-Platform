@@ -12,7 +12,12 @@ const month = new Intl.DateTimeFormat('el-GR', { month: 'short', year: 'numeric'
 const valid = (v) => typeof v === 'number' && Number.isFinite(v)
 
 // Τα φθηνά νομίσματα χρειάζονται περισσότερα δεκαδικά
-export const digitsFor = (price) => (price >= 10 ? 2 : price >= 1 ? 4 : 5)
+export function digitsFor(price) {
+  if (price >= 10) return 2
+  if (price >= 1) return 4
+  if (price >= 0.01) return 5
+  return price > 0 ? Math.min(8, Math.ceil(-Math.log10(price)) + 3) : 5
+}
 
 export function formatPrice(v, digits) {
   if (!valid(v)) return '–'

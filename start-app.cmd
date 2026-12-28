@@ -24,7 +24,7 @@ docker compose up -d
 if errorlevel 1 goto failed
 set tries=0
 :waitapp
-curl -s -f -o nul -m 3 http://localhost:8012/api/v1/analytics/symbols
+curl -s -f -o nul -m 3 http://localhost:8012/api/v1/market/symbols
 if not errorlevel 1 goto open
 ping -n 3 127.0.0.1 >nul
 set /a tries+=1

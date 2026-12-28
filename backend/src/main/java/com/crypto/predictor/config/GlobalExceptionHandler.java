@@ -12,7 +12,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<?> handleRuntime(RuntimeException e) {
         return ResponseEntity.internalServerError().body(Map.of(
                 "status", "error",
-                "message", "ML Service or Database is currently unavailable",
+                "message", "ML Service or Binance is currently unavailable",
                 "details", e.getMessage()));
     }
 }

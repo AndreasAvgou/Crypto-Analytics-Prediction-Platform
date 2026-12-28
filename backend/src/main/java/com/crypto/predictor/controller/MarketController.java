@@ -3,6 +3,7 @@ package com.crypto.predictor.controller;
 import com.crypto.predictor.client.BinanceMarketClient;
 import com.crypto.predictor.dto.Candle;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -25,6 +26,14 @@ public class MarketController {
     }
 
     private final BinanceMarketClient market;
+
+    @Value("${app.symbols}")
+    private List<String> symbols;
+
+    @GetMapping("/symbols")
+    public List<String> getSymbols() {
+        return symbols.stream().map(String::trim).toList();
+    }
 
     @GetMapping("/candles/{symbol}")
     public List<Candle> getCandles(@PathVariable String symbol, @RequestParam Range range) {

@@ -1,17 +1,5 @@
 services:
-  # 1. Database Layer: TimescaleDB (Enterprise PostgreSQL)
-  db:
-    image: timescale/timescaledb:latest-pg16
-    container_name: crypto-db
-    environment:
-      - POSTGRES_PASSWORD=enterprise_pass
-      - POSTGRES_DB=crypto_analytics
-    ports:
-      - "127.0.0.1:8010:5432" # Η 5432 χρησιμοποιείται από τοπική PostgreSQL
-    volumes:
-      - db_data:/var/lib/postgresql/data
-
-  # 2. AI Layer: Python ML Service
+  # 1. AI Layer: Python ML Service
   ml-service:
     build: ./ml-service
     container_name: ml-engine
@@ -21,23 +9,19 @@ services:
       - ./ml-service/models:/app/models
     restart: always
 
-  # 3. Logic Layer: Spring Boot 4 (Java 25)
+  # 2. Logic Layer: Spring Boot 4 (Java 25)
   backend:
     build: ./backend
     container_name: java-backend
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
-      - db
       - ml-service
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/crypto_analytics
-      - SPRING_DATASOURCE_USERNAME=postgres
-      - SPRING_DATASOURCE_PASSWORD=enterprise_pass
       - ML_SERVICE_URL=http://ml-service:8000
     restart: on-failure
 
-  # 4. Presentation Layer: React Frontend
+  # 3. Presentation Layer: React Frontend
   frontend:
     build: ./frontend
     container_name: react-ui
@@ -45,6 +29,3 @@ services:
       - "127.0.0.1:8012:80" # Nginx serves on port 80 inside the container
     depends_on:
       - backend
-
-volumes:
-  db_data:

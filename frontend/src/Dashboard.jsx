@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { csvUrl, fetchCandles } from './api.js'
+import { fetchCandles } from './api.js'
 import Change from './Change.jsx'
 import { coinName, ticker } from './coins.js'
 import ForecastPanel from './ForecastPanel.jsx'
@@ -8,6 +8,14 @@ import PriceChart from './PriceChart.jsx'
 
 const RANGES = [['DAY', '1Η', '1 ημέρα'], ['WEEK', '7Η', '7 ημέρες'], ['MONTH', '30Η', '30 ημέρες'], ['YEAR', '1Ε', '1 έτος']]
 const TYPES = [['line', 'Γραμμή'], ['candles', 'Κεριά']]
+
+// Κατεβάζει τα κεριά που δείχνει το γράφημα, χωρίς να αποθηκεύεται κάτι στην εφαρμογή
+function downloadCsv(symbol, range, candles) {
+  const rows = candles.map((c) => [new Date(c.time * 1000).toISOString(), c.open, c.high, c.low, c.close, c.volume].join(','))
+  const url = URL.createObjectURL(new Blob([['Time,Open,High,Low,Close,Volume', ...rows].join('\n')], { type: 'text/csv' }))
+  Object.assign(document.createElement('a'), { href: url, download: `${symbol}_${range}.csv` }).click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
 
 function Segmented({ label, options, value, onChange }) {
   return (
@@ -110,7 +118,9 @@ export default function Dashboard({ symbol, live, theme }) {
               </div>
             </details>
           )}
-          <a href={csvUrl(symbol)} className="underline underline-offset-4">Λήψη αποθηκευμένων τιμών (CSV)</a>
+          {candles && (
+            <button type="button" onClick={() => downloadCsv(symbol, chart.range, candles)} className="cursor-pointer underline underline-offset-4">Λήψη CSV</button>
+          )}
         </div>
       </section>
 

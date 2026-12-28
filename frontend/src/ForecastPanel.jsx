@@ -6,7 +6,7 @@ import { formatPercent, formatUsd } from './format.js'
 const ALGORITHMS = [['lstm', 'LSTM'], ['gru', 'GRU'], ['rf', 'Random Forest']]
 
 function describeError(error) {
-  if (error.details?.includes('models/')) return 'Δεν έχει εκπαιδευτεί ακόμα'
+  if (error.details?.includes('models/')) return 'Δεν υπάρχει μοντέλο. Χρειάζεται τουλάχιστον 1 έτος ιστορικού και εκπαίδευση.'
   return 'Η πρόβλεψη απέτυχε'
 }
 

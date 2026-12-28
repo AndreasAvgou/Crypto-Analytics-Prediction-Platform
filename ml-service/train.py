@@ -4,6 +4,7 @@
 """
 import argparse
 import json
+import os
 import time
 import urllib.request
 from datetime import datetime, timezone
@@ -17,8 +18,9 @@ from model_loader import MODELS_DIR, info_path, model_path
 from preprocessing import WINDOW, to_input, to_returns
 
 HOUR_MS = 3_600_000
-# Τα ίδια με το app.symbols στο backend/src/main/resources/application.yaml
-SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "ADAUSDT", "DOGEUSDT"]
+MIN_HOURS = 365 * 24
+# Η λίστα νομισμάτων ορίζεται στο backend/src/main/resources/application.yaml
+SYMBOLS_URL = os.environ.get("SYMBOLS_URL", "http://backend:8080/api/v1/market/symbols")
 
 
 def download_closes(symbol: str, days: int) -> np.ndarray:
@@ -32,6 +34,11 @@ def download_closes(symbol: str, days: int) -> np.ndarray:
         if len(rows) < 1000:
             return np.array(closes)
         start = rows[-1][0] + HOUR_MS
+
+
+def configured_symbols() -> list:
+    with urllib.request.urlopen(SYMBOLS_URL, timeout=30) as response:
+        return json.load(response)
 
 
 def build_network(algo: str) -> tf.keras.Model:
@@ -74,6 +81,9 @@ def evaluate(predicted_return, actual_return, last_price) -> dict:
 def train_symbol(symbol: str, days: int, algos: list):
     tf.keras.utils.set_random_seed(42)
     closes = download_closes(symbol, days)
+    if len(closes) < MIN_HOURS:
+        print(f"{symbol}: παραλείπεται, μόνο {len(closes) // 24} ημέρες ιστορικού", flush=True)
+        return
     returns = to_returns(closes)
     print(f"{symbol}: {len(closes)} ωριαίες τιμές", flush=True)
 
@@ -104,11 +114,11 @@ def train_symbol(symbol: str, days: int, algos: list):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--symbols", nargs="+", default=SYMBOLS)
+    parser.add_argument("--symbols", nargs="+", help="προεπιλογή: όλα του application.yaml")
     parser.add_argument("--days", type=int, default=1095)
     parser.add_argument("--algos", nargs="+", default=["rf", "lstm", "gru"], choices=["rf", "lstm", "gru"])
     args = parser.parse_args()
-    for symbol in args.symbols:
+    for symbol in args.symbols or configured_symbols():
         train_symbol(symbol, args.days, args.algos)
 
 

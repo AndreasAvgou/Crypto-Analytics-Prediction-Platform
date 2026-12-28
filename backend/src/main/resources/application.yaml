@@ -1,14 +1,10 @@
-spring:
-  datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:8010/crypto_analytics}
-    username: ${SPRING_DATASOURCE_USERNAME:postgres}
-    password: ${SPRING_DATASOURCE_PASSWORD:enterprise_pass}
-  jpa:
-    hibernate:
-      ddl-auto: update
-    show-sql: false
-
 app:
   ml-service-url: ${ML_SERVICE_URL:http://localhost:8011}
-  # Τα ίδια νομίσματα πρέπει να εκπαιδευτούν με το ml-service/train.py
-  symbols: BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,XRPUSDT,ADAUSDT,DOGEUSDT
+  # Ζεύγη της Binance, με τη σειρά κεφαλαιοποίησης του CoinMarketCap (28/12/2026), χωρίς stablecoins.
+  # Από εδώ τα διαβάζουν το frontend και η εκπαίδευση των μοντέλων.
+  symbols: >-
+    BTCUSDT,ETHUSDT,BNBUSDT,XRPUSDT,SOLUSDT,TRXUSDT,HYPEUSDT,ZECUSDT,DOGEUSDT,LINKUSDT,
+    ADAUSDT,XLMUSDT,BCHUSDT,LTCUSDT,NEARUSDT,UNIUSDT,AVAXUSDT,SUIUSDT,GRAMUSDT,TAOUSDT,
+    HBARUSDT,SHIBUSDT,ENAUSDT,PEPEUSDT,PUMPUSDT,AAVEUSDT,QNTUSDT,JSTUSDT,ASTERUSDT,SKYUSDT,
+    MORPHOUSDT,ALGOUSDT,WLDUSDT,DOTUSDT,ICPUSDT,ETCUSDT,ONDOUSDT,ARBUSDT,NIGHTUSDT,JUPUSDT,
+    POLUSDT,RENDERUSDT,INJUSDT,ATOMUSDT,CAKEUSDT,ZROUSDT,STRKUSDT,DASHUSDT,FILUSDT,VETUSDT

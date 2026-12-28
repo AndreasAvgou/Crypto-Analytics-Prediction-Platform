@@ -12,11 +12,9 @@ An end-to-end microservices-based platform designed for high-frequency cryptocur
 
 # Tech Stack
 
-* **Backend:** Java 25, Spring Boot 4, Spring Data JPA.
+* **Backend:** Java 25, Spring Boot 4.
 
 * **Machine Learning:** Python 3.13, FastAPI, TensorFlow (LSTM/GRU), Scikit-learn (Random Forest).
-
-* **Database:** TimescaleDB (PostgreSQL 16).
 
 * **Frontend:** React, Lightweight Charts (TradingView), Tailwind CSS.
 
@@ -30,7 +28,7 @@ On any system:
 docker compose up -d --build
 ```
 
-The app is at http://localhost:8012. All ports listen on this computer only, and there is no login.
+The app is at http://localhost:8012. All ports listen on this computer only, and there is no login. Prices come straight from the Binance public API; the app does not store them.
 
 Trained models are not in the repository. After the first start, train them once (this takes several minutes and downloads price history from Binance):
 
