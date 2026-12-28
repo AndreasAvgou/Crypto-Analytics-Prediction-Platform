@@ -30,7 +30,7 @@ docker compose up -d --build
 
 The app is at http://localhost:8012. All ports listen on this computer only, and there is no login. Prices come straight from the Binance public API; the app does not store them.
 
-Trained models are not in the repository. After the first start, train them once (this takes several minutes and downloads price history from Binance):
+Trained models are not in the repository. After the first start, train them once (for all 50 coins this can take an hour or more; add `--symbols BTCUSDT ETHUSDT` to train only some). Price history is downloaded from Binance and is not saved. Coins with less than a year of history are skipped:
 
 ```
 docker compose exec ml-service python train.py

@@ -104,7 +104,7 @@ def train_symbol(symbol: str, days: int, algos: list):
         metrics = evaluate(np.ravel(raw) * scale, y[val_end:] * scale, last_price[val_end:])
 
         path = model_path(symbol, algo)
-        joblib.dump(model, path) if algo == "rf" else model.save(path)
+        joblib.dump(model, path, compress=3) if algo == "rf" else model.save(path)
         # Γράφεται τελευταίο: η αλλαγή του ενημερώνει την υπηρεσία ότι υπάρχει νέο μοντέλο
         info_path(symbol, algo).write_text(json.dumps({
             "interval": "1h", "scale": scale, "metrics": metrics,
