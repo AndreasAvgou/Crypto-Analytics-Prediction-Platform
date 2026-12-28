@@ -12,12 +12,39 @@ An end-to-end microservices-based platform designed for high-frequency cryptocur
 
 # Tech Stack
 
-* **Backend:** Java 25, Spring Boot 4, Spring Security (OAuth2), Spring Data JPA.
+* **Backend:** Java 25, Spring Boot 4, Spring Data JPA.
 
-* **Machine Learning:** Python 3.10, FastAPI, TensorFlow (LSTM/GRU), Scikit-learn (Random Forest).
+* **Machine Learning:** Python 3.13, FastAPI, TensorFlow (LSTM/GRU), Scikit-learn (Random Forest).
 
 * **Database:** TimescaleDB (PostgreSQL 16).
 
-* **Frontend:** React, Recharts, Tailwind CSS.
+* **Frontend:** React, Lightweight Charts (TradingView), Tailwind CSS.
 
+# Running
 
+Requires Docker Desktop. On Windows, double-click `start-app.cmd`; it starts Docker if needed and opens the app. `stop-app.cmd` stops it.
+
+On any system:
+
+```
+docker compose up -d --build
+```
+
+The app is at http://localhost:8012. All ports listen on this computer only, and there is no login.
+
+Trained models are not in the repository. After the first start, train them once (this takes several minutes and downloads price history from Binance):
+
+```
+docker compose exec ml-service python train.py
+```
+
+# Coins and models
+
+The coins are listed in `app.symbols` in `backend/src/main/resources/application.yaml`. After adding one, rebuild and train its models:
+
+```
+docker compose up -d --build
+docker compose exec ml-service python train.py --symbols LTCUSDT
+```
+
+The models predict the next hourly close from the previous 60. Each is tested on the most recent 15% of its data and compared with predicting no change. None of them meaningfully beats that baseline, so do not use them for trading.

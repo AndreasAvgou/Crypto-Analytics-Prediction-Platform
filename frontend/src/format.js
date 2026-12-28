@@ -1,0 +1,32 @@
+const signedPercent = new Intl.NumberFormat('el-GR', {
+  style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero',
+})
+const percent = new Intl.NumberFormat('el-GR', { style: 'percent', maximumFractionDigits: 1 })
+const compact = new Intl.NumberFormat('el-GR', { notation: 'compact', maximumFractionDigits: 1 })
+const dateTime = new Intl.DateTimeFormat('el-GR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })
+const date = new Intl.DateTimeFormat('el-GR', { day: 'numeric', month: 'short', year: 'numeric' })
+const time = new Intl.DateTimeFormat('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false })
+const day = new Intl.DateTimeFormat('el-GR', { day: 'numeric', month: 'short' })
+const month = new Intl.DateTimeFormat('el-GR', { month: 'short', year: 'numeric' })
+
+const valid = (v) => typeof v === 'number' && Number.isFinite(v)
+
+// Τα φθηνά νομίσματα χρειάζονται περισσότερα δεκαδικά
+export const digitsFor = (price) => (price >= 10 ? 2 : price >= 1 ? 4 : 5)
+
+export function formatPrice(v, digits) {
+  if (!valid(v)) return '–'
+  return v.toLocaleString('el-GR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+}
+
+export const formatUsd = (v, digits = digitsFor(v)) => (valid(v) ? `${formatPrice(v, digits)} $` : '–')
+export const formatChange = (v) => (valid(v) ? signedPercent.format(v) : '–')
+export const formatPercent = (v) => (valid(v) ? percent.format(v) : '–')
+export const formatCompact = (v) => (valid(v) ? compact.format(v) : '–')
+
+// Οι ώρες του γραφήματος έρχονται σε δευτερόλεπτα UTC και εμφανίζονται σε τοπική ώρα
+export const formatDateTime = (s) => dateTime.format(s * 1000)
+export const formatDate = (s) => date.format(s * 1000)
+export const formatTime = (s) => time.format(s * 1000)
+export const formatDay = (s) => day.format(s * 1000)
+export const formatMonth = (s) => month.format(s * 1000)

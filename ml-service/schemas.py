@@ -1,10 +1,15 @@
-from pydantic import BaseModel
-from typing import List, Dict
+from typing import Annotated, Dict, List, Literal
+
+from pydantic import BaseModel, Field
+
+from preprocessing import WINDOW
+
 
 class PredictionRequest(BaseModel):
-    symbol: str
-    algorithm: str # 'lstm', 'gru', 'rf'
-    prices: List[float]
+    symbol: str = Field(pattern=r"^[A-Z0-9]{1,20}$")  # μπαίνει σε όνομα αρχείου
+    algorithm: Literal["lstm", "gru", "rf"]
+    prices: List[Annotated[float, Field(gt=0, allow_inf_nan=False)]] = Field(min_length=WINDOW)
+
 
 class PredictionResponse(BaseModel):
     symbol: str

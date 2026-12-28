@@ -7,7 +7,7 @@ services:
       - POSTGRES_PASSWORD=enterprise_pass
       - POSTGRES_DB=crypto_analytics
     ports:
-      - "5432:5432"
+      - "127.0.0.1:8010:5432" # Η 5432 χρησιμοποιείται από τοπική PostgreSQL
     volumes:
       - db_data:/var/lib/postgresql/data
 
@@ -16,7 +16,7 @@ services:
     build: ./ml-service
     container_name: ml-engine
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8011:8000" # Η 8000 χρησιμοποιείται από άλλο container
     volumes:
       - ./ml-service/models:/app/models
     restart: always
@@ -26,7 +26,7 @@ services:
     build: ./backend
     container_name: java-backend
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       - db
       - ml-service
@@ -42,7 +42,7 @@ services:
     build: ./frontend
     container_name: react-ui
     ports:
-      - "3000:80" # Nginx serves on port 80 inside the container
+      - "127.0.0.1:8012:80" # Nginx serves on port 80 inside the container
     depends_on:
       - backend
 

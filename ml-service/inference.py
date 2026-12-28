@@ -1,21 +1,14 @@
-from preprocessing import scale_data, prepare_sequence
+import numpy as np
+
 from model_loader import ModelLoader
+from preprocessing import WINDOW, to_input, to_returns
+
 
 def perform_inference(symbol: str, algo: str, prices: list):
-    # 1. Κανονικοποίηση
-    scaled_prices, scaler = scale_data(prices, symbol)
-    
-    # 2. Φόρτωση κατάλληλου μοντέλου
-    model = ModelLoader.get_model(symbol, algo)
-    
-    # 3. Πρόβλεψη βάσει αλγορίθμου
-    if algo in ['lstm', 'gru']:
-        input_data = prepare_sequence(scaled_prices)
-        raw_pred = model.predict(input_data)
-    else:
-        input_data = scaled_prices.reshape(1, -1)
-        raw_pred = model.predict(input_data)
-        
-    # 4. Αντίστροφο Scaling για να πάρουμε την πραγματική τιμή
-    final_pred = scaler.inverse_transform(raw_pred.reshape(-1, 1))
-    return float(final_pred[0][0])
+    """Προβλέπει το επόμενο ωριαίο κλείσιμο. Επιστρέφει (τιμή, μετρικές δοκιμής)."""
+    model, info = ModelLoader.get_model(symbol, algo)
+    window = prices[-WINDOW:]
+    x = to_input(to_returns(window)[np.newaxis, :] / info["scale"], algo)
+    raw = model.predict(x) if algo == "rf" else model.predict(x, verbose=0)
+    predicted_return = float(np.ravel(raw)[0]) * info["scale"]
+    return window[-1] * float(np.exp(predicted_return)), info["metrics"]

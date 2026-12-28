@@ -1,0 +1,33 @@
+package com.crypto.predictor.controller;
+
+import com.crypto.predictor.client.BinanceMarketClient;
+import com.crypto.predictor.dto.Candle;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/market")
+@RequiredArgsConstructor
+public class MarketController {
+
+    // Χρονικά διαστήματα του γραφήματος: διάρκεια κεριού και πλήθος
+    public enum Range {
+        DAY("15m", 96), WEEK("1h", 168), MONTH("4h", 180), YEAR("1d", 365);
+
+        private final String interval;
+        private final int limit;
+
+        Range(String interval, int limit) {
+            this.interval = interval;
+            this.limit = limit;
+        }
+    }
+
+    private final BinanceMarketClient market;
+
+    @GetMapping("/candles/{symbol}")
+    public List<Candle> getCandles(@PathVariable String symbol, @RequestParam Range range) {
+        return market.getCandles(symbol, range.interval, range.limit);
+    }
+}

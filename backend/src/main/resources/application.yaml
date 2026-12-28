@@ -1,19 +1,14 @@
 spring:
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/crypto_analytics}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:8010/crypto_analytics}
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
     password: ${SPRING_DATASOURCE_PASSWORD:enterprise_pass}
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: false
-  security:
-    oauth2:
-      client:
-        registration:
-          google:
-            client-id: ${GOOGLE_CLIENT_ID}
-            client-secret: ${GOOGLE_CLIENT_SECRET}
 
 app:
-  ml-service-url: ${ML_SERVICE_URL:http://localhost:8000}
+  ml-service-url: ${ML_SERVICE_URL:http://localhost:8011}
+  # Τα ίδια νομίσματα πρέπει να εκπαιδευτούν με το ml-service/train.py
+  symbols: BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,XRPUSDT,ADAUSDT,DOGEUSDT
