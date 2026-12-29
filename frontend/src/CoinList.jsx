@@ -1,28 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { fetchCandles } from './api.js'
 import Change from './Change.jsx'
 import { coinName, ticker } from './coins.js'
 import { formatUsd } from './format.js'
-
-const REFRESH_MS = 5 * 60 * 1000
-const PARALLEL = 3 // Λίγα αιτήματα μαζί, ώστε να μην καθυστερεί το κεντρικό γράφημα
-const W = 72
-const H = 28
-
-function Sparkline({ values }) {
-  if (!values?.length) return <svg width={W} height={H} aria-hidden="true" />
-  const min = Math.min(...values)
-  const span = Math.max(...values) - min || 1
-  const points = values.map((v, i) => `${(i / (values.length - 1)) * W},${H - 2 - ((v - min) / span) * (H - 4)}`)
-  return (
-    <svg width={W} height={H} aria-hidden="true">
-      <polyline points={points.join(' ')} fill="none" stroke="var(--series)" strokeWidth="1.5" strokeLinejoin="round" />
-    </svg>
-  )
-}
+import Sparkline from './Sparkline.jsx'
+import { useCandles } from './useCandles.js'
 
 export default function CoinList({ symbols, tickers, selected, onSelect }) {
-  const [sparks, setSparks] = useState({})
+  const candles = useCandles(symbols, 'DAY')
   const [query, setQuery] = useState('')
   const activeButton = useRef(null)
 
@@ -35,24 +19,6 @@ export default function CoinList({ symbols, tickers, selected, onSelect }) {
       top: button.offsetTop - (list.clientHeight - button.offsetHeight) / 2,
     })
   }, [selected])
-
-  useEffect(() => {
-    let stopped = false
-    function load() {
-      const queue = [...symbols]
-      async function worker() {
-        while (queue.length && !stopped) {
-          const s = queue.shift()
-          const candles = await fetchCandles(s, 'DAY').catch(() => null)
-          if (candles && !stopped) setSparks((all) => ({ ...all, [s]: candles.map((c) => c.close) }))
-        }
-      }
-      for (let i = 0; i < PARALLEL; i++) worker()
-    }
-    load()
-    const timer = setInterval(load, REFRESH_MS)
-    return () => { stopped = true; clearInterval(timer) }
-  }, [symbols])
 
   const term = query.trim().toLowerCase()
   const visible = symbols.filter((s) => `${coinName(s)} ${ticker(s)}`.toLowerCase().includes(term))
@@ -73,7 +39,7 @@ export default function CoinList({ symbols, tickers, selected, onSelect }) {
               <span className="block truncate text-sm font-semibold">{coinName(s)}</span>
               <span className="block text-xs text-muted">{ticker(s)}</span>
             </span>
-            <Sparkline values={sparks[s]} />
+            <Sparkline candles={candles[s]} />
             <span className="mt-1 text-sm tabular-nums">{formatUsd(live?.price)}</span>
             <span className="mt-1 text-right text-xs"><Change value={live?.change} /></span>
           </button>

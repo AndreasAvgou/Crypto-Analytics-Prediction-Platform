@@ -1,6 +1,9 @@
 const signedPercent = new Intl.NumberFormat('el-GR', {
   style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero',
 })
+const shortSignedPercent = new Intl.NumberFormat('el-GR', {
+  style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero',
+})
 const percent = new Intl.NumberFormat('el-GR', { style: 'percent', maximumFractionDigits: 1 })
 const compact = new Intl.NumberFormat('el-GR', { notation: 'compact', maximumFractionDigits: 1 })
 const dateTime = new Intl.DateTimeFormat('el-GR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })
@@ -26,6 +29,7 @@ export function formatPrice(v, digits) {
 
 export const formatUsd = (v, digits = digitsFor(v)) => (valid(v) ? `${formatPrice(v, digits)} $` : '–')
 export const formatChange = (v) => (valid(v) ? signedPercent.format(v) : '–')
+export const formatChangeShort = (v) => (valid(v) ? shortSignedPercent.format(v) : '–')
 export const formatPercent = (v) => (valid(v) ? percent.format(v) : '–')
 export const formatCompact = (v) => (valid(v) ? compact.format(v) : '–')
 
