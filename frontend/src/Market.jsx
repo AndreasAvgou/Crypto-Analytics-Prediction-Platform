@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import Change from './Change.jsx'
 import CoinLogo from './CoinLogo.jsx'
 import { coinName } from './coins.js'
+import { Star } from './FavoriteButton.jsx'
+import { useFavorites } from './favorites.js'
 import { formatCompact, formatUsd } from './format.js'
 import HeatMap from './HeatMap.jsx'
 import MarketPulse from './MarketPulse.jsx'
@@ -49,10 +51,30 @@ function Movers({ title, coins, candles, empty }) {
   )
 }
 
+function Favorites({ coins, candles }) {
+  return (
+    <section aria-labelledby="favorites">
+      <h2 id="favorites" className="mb-3 flex items-center gap-2 px-1 text-lg font-semibold"><Star className="size-5" />Τα αγαπημένα σου</h2>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4">
+        {coins.map(({ symbol, price, change }) => (
+          <li key={symbol}>
+            <a href={`#/${symbol}`} className="panel flex items-center gap-3 p-4 transition-colors hover:bg-fill">
+              <CoinLogo symbol={symbol} size={40} />
+              <span className="min-w-0 grow"><span className="block truncate font-semibold">{coinName(symbol)}</span> <span className="block text-sm text-muted tabular-nums">{formatUsd(price)}</span></span>
+              <span className="text-right text-sm font-semibold"><Sparkline candles={candles[symbol]} width={72} /><span className="mt-1 block"><Change value={change} /></span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export default function Market({ symbols, tickers }) {
   const snapshot = useSnapshot(tickers)
   const candles = useCandles(symbols, 'WEEK')
   const coins = symbols.filter((s) => tickers[s]).map((s) => ({ symbol: s, ...tickers[s] }))
+  const favorites = useFavorites().map((s) => coins.find((c) => c.symbol === s)).filter(Boolean)
   const rising = coins.filter((c) => c.change > 0).sort((a, b) => b.change - a.change)
   const falling = coins.filter((c) => c.change < 0).sort((a, b) => a.change - b.change)
   const loading = !coins.length
@@ -73,6 +95,7 @@ export default function Market({ symbols, tickers }) {
         </div>
         <div className="mt-6"><MarketPulse symbols={symbols} snapshot={snapshot} tickers={tickers} /></div>
       </section>
+      {favorites.length > 0 && <Favorites coins={favorites} candles={candles} />}
       <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_25rem]">
         <HeatMap symbols={symbols} sizes={snapshot} tickers={tickers} />
         <div className="order-first grid grid-cols-1 content-start gap-5 md:grid-cols-2 2xl:order-none 2xl:grid-cols-1">

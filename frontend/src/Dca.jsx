@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { fetchCandles } from './api.js'
 import Change from './Change.jsx'
 import CoinLogo from './CoinLogo.jsx'
+import CoinOptions from './CoinOptions.jsx'
 import { coinAccent, coinName, ticker } from './coins.js'
 import { dailyVolatility, forecastDca, FREQUENCIES, HORIZONS } from './dca.js'
 import DcaChart from './DcaChart.jsx'
@@ -138,7 +139,7 @@ export default function Dca({ symbols, symbol, live, theme, onSelect }) {
         </div>
         <Field label="Νόμισμα">
           <select value={symbol} onChange={(e) => onSelect(e.target.value)} className={`${INPUT} cursor-pointer`}>
-            {symbols.map((s) => <option key={s} value={s}>{coinName(s)} ({ticker(s)})</option>)}
+            <CoinOptions symbols={symbols} />
           </select>
         </Field>
         <Field label="Ποσό κάθε φορά ($)">

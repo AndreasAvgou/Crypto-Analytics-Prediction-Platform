@@ -7,6 +7,7 @@ import CommandPalette from './CommandPalette.jsx'
 import Compare, { MAX_COINS } from './Compare.jsx'
 import Dashboard from './Dashboard.jsx'
 import Dca from './Dca.jsx'
+import { useFavorites } from './favorites.js'
 import Market from './Market.jsx'
 import { useLivePrices } from './useLivePrices.js'
 import VolatilityRanking from './VolatilityRanking.jsx'
@@ -44,6 +45,9 @@ export default function App() {
   const [page, setPage] = useState(readPage)
   const [theme, setTheme] = useState(document.documentElement.dataset.theme)
   const { tickers, connected } = useLivePrices(symbols)
+  // Για τις λίστες. Το symbols κρατά τη σειρά του, για να μην ξανασυνδέονται οι ζωντανές τιμές σε κάθε αστέρι.
+  const favorites = useFavorites()
+  const favoritesFirst = useMemo(() => [...favorites.filter((s) => symbols.includes(s)), ...symbols.filter((s) => !favorites.includes(s))], [favorites, symbols])
 
   useEffect(() => {
     let timer
@@ -156,20 +160,20 @@ export default function App() {
           </button>
         </div>
       </header>
-      <CommandPalette symbols={symbols} tickers={tickers} open={searching} onClose={() => setSearching(false)} />
+      <CommandPalette symbols={favoritesFirst} tickers={tickers} open={searching} onClose={() => setSearching(false)} />
       {!symbols.length && <p className="text-sm text-muted">Σύνδεση με την υπηρεσία…</p>}
       {symbols.length > 0 && onMarket && <Market symbols={symbols} tickers={tickers} />}
       {symbols.length > 0 && onVolatility && <VolatilityRanking symbols={symbols} tickers={tickers} />}
       {onDca && dcaCoin && (
-        <Dca symbols={symbols} symbol={dcaCoin} live={tickers[dcaCoin]} theme={theme} onSelect={(s) => window.location.replace(`#/dca/${s}`)} />
+        <Dca symbols={favoritesFirst} symbol={dcaCoin} live={tickers[dcaCoin]} theme={theme} onSelect={(s) => window.location.replace(`#/dca/${s}`)} />
       )}
       {symbols.length > 0 && onCompare && (
-        <Compare symbols={symbols} selected={compared} tickers={tickers} theme={theme}
+        <Compare symbols={favoritesFirst} selected={compared} tickers={tickers} theme={theme}
           onChange={(next) => window.location.replace(`#/compare/${next.join(',')}`)} />
       )}
       {onCoin && (
         <div className="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
-          <CoinList symbols={symbols} tickers={tickers} selected={symbol} onSelect={(s) => { window.location.hash = `/${s}` }} />
+          <CoinList symbols={favoritesFirst} tickers={tickers} selected={symbol} onSelect={(s) => { window.location.hash = `/${s}` }} />
           <Dashboard key={symbol} symbol={symbol} live={tickers[symbol]} theme={theme} />
         </div>
       )}
