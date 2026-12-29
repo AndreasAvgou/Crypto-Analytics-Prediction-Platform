@@ -24,7 +24,7 @@ function useLiveCandles(history, livePrice, step) {
   }, [history, livePrice, step])
 }
 
-function addIndicator(chart, { id, color }, digits) {
+function addIndicator(chart, { id, color, dashed }, digits) {
   const pane = PANE_HEIGHT[id] ? chart.panes().length : 0
   const options = {
     color: cssColor(color), priceLineVisible: false, lastValueVisible: false,
@@ -35,7 +35,7 @@ function addIndicator(chart, { id, color }, digits) {
     options.priceFormat.minMove = 1
   }
   if (id === 'rsi') options.autoscaleInfoProvider = () => ({ priceRange: { minValue: 0, maxValue: 100 } })
-  const series = chart.addSeries(id === 'volume' ? HistogramSeries : LineSeries, { lineWidth: 2, ...options }, pane)
+  const series = chart.addSeries(id === 'volume' ? HistogramSeries : LineSeries, { lineWidth: 2, lineStyle: dashed ? LineStyle.Dashed : LineStyle.Solid, ...options }, pane)
   if (pane) chart.panes()[pane].setStretchFactor(PANE_HEIGHT[id])
   if (id === 'volume') series.priceScale().applyOptions({ scaleMargins: { top: 0.15, bottom: 0 } })
   if (id === 'rsi') {
@@ -47,7 +47,7 @@ function addIndicator(chart, { id, color }, digits) {
 }
 
 // history: όλα τα κεριά, μαζί με όσα χρειάζονται μόνο για τους δείκτες. from: το πρώτο που φαίνεται.
-export default function PriceChart({ history, from, view, indicators, type, theme, digits, livePrice, forecast, band }) {
+export default function PriceChart({ history, from, view, indicators, type, theme, digits, livePrice, forecast, band, accent }) {
   const container = useRef(null)
   const chartRef = useRef(null)
   const zoom = useRef({})
@@ -63,14 +63,14 @@ export default function PriceChart({ history, from, view, indicators, type, them
     const chart = createChart(container.current, chartOptions(daily))
     chart.panes()[0].setStretchFactor(PRICE_HEIGHT)
     const priceFormat = { type: 'custom', minMove: 10 ** -digits, formatter: (p) => formatPrice(p, digits) }
-    const [up, down, line] = [cssColor('--good'), cssColor('--critical'), cssColor('--series')]
+    const [up, down] = [cssColor('--good'), cssColor('--critical')]
     // Τα ανοδικά κεριά είναι κενά και τα πτωτικά γεμάτα, ώστε να μη διακρίνονται μόνο από το χρώμα
     const price = type === 'candles'
       ? chart.addSeries(CandlestickSeries, {
         upColor: cssColor('--surface'), borderUpColor: up, wickUpColor: up,
         downColor: down, borderDownColor: down, wickDownColor: down, priceFormat,
       })
-      : chart.addSeries(AreaSeries, { lineColor: line, lineWidth: 2, topColor: `${line}33`, bottomColor: `${line}00`, priceFormat })
+      : chart.addSeries(AreaSeries, { lineColor: accent, lineWidth: 3, topColor: `${accent}59`, bottomColor: `${accent}00`, priceFormat })
     const lines = active.map((i) => [i.id, addIndicator(chart, i, digits)])
 
     chart.subscribeCrosshairMove(({ time }) => setHoveredTime(time ?? null))
@@ -81,7 +81,7 @@ export default function PriceChart({ history, from, view, indicators, type, them
       setHoveredTime(null)
       chart.remove()
     }
-  }, [active, type, theme, digits, daily])
+  }, [active, type, theme, digits, daily, accent])
 
   // Νέα κεριά ξαναζωγραφίζουν τα πάντα. Η ζωντανή τιμή αλλάζει μόνο το τελευταίο σημείο.
   useEffect(() => {
@@ -106,7 +106,7 @@ export default function PriceChart({ history, from, view, indicators, type, them
     if (zoom.current.view !== view) current.chart.timeScale().fitContent()
     else if (isNew && zoom.current.range) current.chart.timeScale().setVisibleLogicalRange(zoom.current.range)
     zoom.current.view = view
-  }, [history, rows, values, from, view, type, theme, digits, daily])
+  }, [history, rows, values, from, view, type, theme, digits, daily, accent])
 
   useEffect(() => {
     const series = chartRef.current?.price
@@ -115,14 +115,14 @@ export default function PriceChart({ history, from, view, indicators, type, them
       price: forecast.price, title: forecast.label, color: cssColor('--muted'), lineStyle: LineStyle.Dashed, lineWidth: 1,
     })
     return () => { if (chartRef.current?.price === series) series.removePriceLine(line) }
-  }, [forecast, active, type, theme, digits, daily])
+  }, [forecast, active, type, theme, digits, daily, accent])
 
   // Τα όρια μπορεί να είναι έξω από τις τιμές του διαστήματος, οπότε μεγαλώνει και η κλίμακα για να φαίνονται
   useEffect(() => {
     const series = chartRef.current?.price
     if (!series || !band) return undefined
     const lines = [[band.high, 'Πάνω όριο'], [band.low, 'Κάτω όριο']].map(([price, title]) => series.createPriceLine({
-      price, title, color: cssColor('--series'), lineStyle: LineStyle.LargeDashed, lineWidth: 2,
+      price, title, color: accent, lineStyle: LineStyle.LargeDashed, lineWidth: 2,
     }))
     series.applyOptions({
       autoscaleInfoProvider: (original) => {
@@ -137,7 +137,7 @@ export default function PriceChart({ history, from, view, indicators, type, them
       lines.forEach((l) => series.removePriceLine(l))
       series.applyOptions({ autoscaleInfoProvider: (original) => original() })
     }
-  }, [band, active, type, theme, digits, daily])
+  }, [band, active, type, theme, digits, daily, accent])
 
   const hoveredIndex = hoveredTime === null ? -1 : rows.findIndex((r) => r.time === hoveredTime)
   const hovered = rows[hoveredIndex]
@@ -157,9 +157,9 @@ export default function PriceChart({ history, from, view, indicators, type, them
       </p>
       {active.length > 0 && (
         <p className="mb-1 flex min-h-5 flex-wrap gap-x-4 text-xs text-muted tabular-nums">
-          {active.map(({ id, label, color }) => (
+          {active.map(({ id, label, color, dashed }) => (
             <span key={id} className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <span aria-hidden="true" className="h-0.5 w-3" style={{ background: `var(${color})` }} />
+              <span aria-hidden="true" className="w-4 border-t-2" style={{ borderColor: `var(${color})`, borderStyle: dashed ? 'dashed' : 'solid' }} />
               {label} <span className="font-semibold text-ink">{formatIndicator(id, values[id].at(hoveredIndex) ?? undefined, digits)}</span>
             </span>
           ))}

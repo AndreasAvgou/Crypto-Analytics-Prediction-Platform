@@ -26,11 +26,11 @@ export default function ForecastPanel({ symbol, price, digits, selected, onSelec
   const noEdge = metrics.length > 0 && metrics.every((m) => m.rmse > m.baseline_rmse * 0.99)
 
   return (
-    <section className="rounded-3xl bg-surface p-4 sm:p-5">
+    <section className="panel p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold">Πρόβλεψη για το τέλος αυτής της ώρας</h2>
         <button type="button" onClick={() => { setResults({}); onSelect(null); setRequest((n) => n + 1) }}
-          className="h-10 cursor-pointer rounded-xl bg-page px-4 text-sm hover:bg-line">Νέος υπολογισμός</button>
+          className="h-10 cursor-pointer rounded-xl bg-fill px-4 text-sm hover:bg-fill-strong">Νέος υπολογισμός</button>
       </div>
       <div className="relative mt-3 overflow-x-auto">
         <table className="w-full text-right text-sm tabular-nums">
@@ -60,7 +60,7 @@ export default function ForecastPanel({ symbol, price, digits, selected, onSelec
                       <td className="pl-4">
                         <button type="button" aria-pressed={shown}
                           onClick={() => onSelect(shown ? null : { algo, label, price: result.price })}
-                          className={`h-8 cursor-pointer rounded-xl border px-3 text-xs whitespace-nowrap ${shown ? 'border-ink bg-ink text-surface' : 'border-transparent bg-page hover:bg-line'}`}>
+                          className={`h-8 cursor-pointer rounded-xl border px-3 text-xs whitespace-nowrap ${shown ? 'border-ink bg-ink text-surface' : 'border-transparent bg-fill hover:bg-fill-strong'}`}>
                           Στο γράφημα
                         </button>
                       </td>

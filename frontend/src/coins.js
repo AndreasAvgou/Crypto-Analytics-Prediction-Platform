@@ -12,8 +12,6 @@ const COINS = {
   RENDER: ['Render', '#d01f1f'], INJ: ['Injective', '#4d3dff'], ATOM: ['Cosmos', '#a3a9d0'], CAKE: ['PancakeSwap', '#7a4a1e'],
   ZRO: ['LayerZero'], STRK: ['Starknet', '#2c2c80'], DASH: ['Dash', '#008de4'], FIL: ['Filecoin', '#0090ff'], VET: ['VeChain', '#2b6fb5'],
 }
-const NEUTRAL = '#2b2e34'
-
 export const ticker = (symbol) => symbol.replace(/USDT$/, '')
 export const coinName = (symbol) => COINS[ticker(symbol)]?.[0] ?? ticker(symbol)
 
@@ -22,12 +20,16 @@ function luminance([r, g, b]) {
   return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb
 }
 
-// Φόντο στο χρώμα του νομίσματος, λίγο πιο βαθύ στο σκούρο θέμα, και μαύρα ή άσπρα γράμματα: όποια διαβάζονται καλύτερα
-export function coinBand(symbol, theme) {
-  const hex = COINS[ticker(symbol)]?.[1] ?? NEUTRAL
-  const depth = theme === 'dark' && hex !== NEUTRAL ? 0.85 : 1
-  const rgb = [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * depth))
-  const light = luminance(rgb)
-  const whiteWins = 1.05 / (light + 0.05) > (light + 0.05) / 0.05
-  return { background: `rgb(${rgb})`, color: whiteWins ? '#ffffff' : '#000000', '--chip': whiteWins ? 'rgb(0 0 0 / 0.2)' : 'rgb(255 255 255 / 0.3)' }
+const toRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+
+// Το χρώμα του νομίσματος, πιο ανοιχτό στο σκούρο θέμα ή πιο βαθύ στο φωτεινό όσο χρειάζεται για να ξεχωρίζει η γραμμή
+export function coinAccent(symbol, theme) {
+  const dark = theme === 'dark'
+  let rgb = toRgb(COINS[ticker(symbol)]?.[1] ?? (dark ? '#c9ced8' : '#3b414d'))
+  const contrast = () => {
+    const [a, b] = [luminance(rgb), dark ? 0.004 : 1].sort((x, y) => y - x)
+    return (a + 0.05) / (b + 0.05)
+  }
+  while (contrast() < (dark ? 5 : 3.2)) rgb = rgb.map((v) => Math.round(dark ? v + (255 - v) * 0.08 : v * 0.94))
+  return `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`
 }
