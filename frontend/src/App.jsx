@@ -12,12 +12,13 @@ import { useFavorites } from './favorites.js'
 import { formatPrice } from './format.js'
 import Market from './Market.jsx'
 import Segmented from './Segmented.jsx'
+import Together from './Together.jsx'
 import { useLivePrices } from './useLivePrices.js'
 import VolatilityRanking from './VolatilityRanking.jsx'
 
 // Η σελίδα είναι στη διεύθυνση, ώστε να δουλεύει το «πίσω»: #/ για την αγορά, #/BTCUSDT για ένα νόμισμα,
 // #/compare/BTCUSDT,ETHUSDT για σύγκριση, #/dca/BTCUSDT για πρόβλεψη DCA,
-// #/volatility για κατάταξη διακύμανσης
+// #/volatility για κατάταξη διακύμανσης, #/together/BTCUSDT για το ποια κινούνται μαζί
 const readPage = () => window.location.hash.replace(/^#\/?/, '')
 
 // Τα νομίσματα της σύγκρισης: από τη διεύθυνση, αλλιώς τα τελευταία που διάλεξες, αλλιώς τα τρία πρώτα
@@ -101,21 +102,25 @@ export default function App() {
   const onCompare = page.split('/')[0] === 'compare'
   const onDca = page.split('/')[0] === 'dca'
   const onVolatility = page.split('/')[0] === 'volatility'
-  const onMarket = !onCoin && !onCompare && !onDca && !onVolatility
+  const onTogether = page.split('/')[0] === 'together'
+  const onMarket = !onCoin && !onCompare && !onDca && !onVolatility && !onTogether
   const compared = useMemo(() => comparedCoins(page, symbols), [page, symbols])
 
-  useEffect(() => { window.scrollTo(0, 0) }, [onCoin, onCompare, onDca, onVolatility])
+  useEffect(() => { window.scrollTo(0, 0) }, [onCoin, onCompare, onDca, onVolatility, onTogether])
   useEffect(() => { if (symbol) localStorage.setItem('symbol', symbol) }, [symbol])
 
   useEffect(() => { if (onCompare && compared.length) localStorage.setItem('compare', compared.join(',')) }, [onCompare, compared])
 
   const saved = localStorage.getItem('symbol')
   const lastCoin = symbol ?? (symbols.includes(saved) ? saved : symbols[0])
-  const dcaCoin = symbols.includes(page.split('/')[1]) ? page.split('/')[1] : lastCoin
+  const pageCoin = symbols.includes(page.split('/')[1]) ? page.split('/')[1] : null
+  const dcaCoin = pageCoin ?? lastCoin
+  const togetherCoin = pageCoin ?? symbols[0]
+  const litCoin = symbol ?? (onDca ? dcaCoin : onTogether ? togetherCoin : null)
 
   // Το φως του φόντου: χρώμα του νομίσματος, ή πράσινο και κόκκινο ανάλογα με την αγορά
   const moves = Object.values(tickers).map((t) => Math.sign(t.change)).reduce((sum, v) => sum + v, 0)
-  const accent = onCoin || (onDca && dcaCoin) ? coinAccent(symbol ?? dcaCoin, theme) : onCompare || onVolatility || !moves ? '#338ced' : moves > 0 ? '#12a150' : '#e5484d'
+  const accent = litCoin ? coinAccent(litCoin, theme) : onCompare || onVolatility || !moves ? '#338ced' : moves > 0 ? '#12a150' : '#e5484d'
   useEffect(() => { document.documentElement.style.setProperty('--accent', accent) }, [accent])
 
   function toggleTheme() {
@@ -138,7 +143,7 @@ export default function App() {
             <nav aria-label="Σελίδες" className="order-last flex w-full gap-1 rounded-2xl bg-fill p-1 sm:order-none sm:w-auto">
               <NavLink href="#/" active={onMarket}>Αγορά</NavLink>
               <NavLink href={`#/${lastCoin}`} active={onCoin}>Νομίσματα</NavLink>
-              <NavLink href="#/compare" active={onCompare}>Σύγκριση</NavLink>
+              <NavLink href="#/compare" active={onCompare || onTogether}>Σύγκριση</NavLink>
               <NavLink href="#/volatility" active={onVolatility}>Διακύμανση</NavLink>
               <NavLink href="#/dca" active={onDca}>DCA</NavLink>
             </nav>
@@ -179,6 +184,9 @@ export default function App() {
       {symbols.length > 0 && onCompare && (
         <Compare symbols={favoritesFirst} selected={compared} tickers={tickers} theme={theme}
           onChange={(next) => window.location.replace(`#/compare/${next.join(',')}`)} />
+      )}
+      {onTogether && togetherCoin && (
+        <Together symbols={favoritesFirst} reference={togetherCoin} onSelect={(s) => window.location.replace(`#/together/${s}`)} />
       )}
       {onCoin && (
         <div className="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
