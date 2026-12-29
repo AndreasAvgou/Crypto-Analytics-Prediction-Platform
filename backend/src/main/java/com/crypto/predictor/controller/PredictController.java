@@ -4,6 +4,8 @@ import com.crypto.predictor.client.BinanceMarketClient;
 import com.crypto.predictor.client.MlClient;
 import com.crypto.predictor.dto.Candle;
 import com.crypto.predictor.dto.MlResponse;
+import com.crypto.predictor.dto.PastForecast;
+import com.crypto.predictor.dto.PastVolatilityRequest;
 import com.crypto.predictor.dto.VolatilityForecast;
 import com.crypto.predictor.dto.VolatilityRequest;
 import com.crypto.predictor.service.PreprocessingService;
@@ -35,12 +37,15 @@ public class PredictController {
     private final MlClient mlClient;
 
     private static final int PARALLEL = 8;
+    private static final int CHECK_DAYS = 90;
+    private static final long DAY_SECONDS = 86400;
 
     @Value("${app.symbols}")
     private List<String> symbols;
 
     // Μόνο στη μνήμη. Η πρόβλεψη αλλάζει όταν κλείσει νέο ωριαίο κερί.
     private final Map<String, VolatilityForecast> volatility = new ConcurrentHashMap<>();
+    private final Map<String, List<PastForecast>> pastVolatility = new ConcurrentHashMap<>();
 
     @GetMapping("/{symbol}")
     public MlResponse getLiveForecast(@PathVariable String symbol, @RequestParam String algo) {
@@ -59,6 +64,19 @@ public class PredictController {
     public VolatilityForecast getVolatility(@PathVariable String symbol) {
         VolatilityForecast known = currentVolatility(symbol);
         return known != null ? known : forecastVolatility(symbol, market.getClosedHours(BTC, VOLATILITY_HOURS));
+    }
+
+    // Τα όρια των προηγούμενων ημερών και αν ίσχυσαν. Αλλάζει μία φορά την ημέρα.
+    @GetMapping("/{symbol}/volatility/history")
+    public List<PastForecast> getPastVolatility(@PathVariable String symbol) {
+        List<PastForecast> known = pastVolatility.get(symbol);
+        if (known != null && Instant.now().getEpochSecond() < known.getLast().time() + 2 * DAY_SECONDS) return known;
+        int hours = VOLATILITY_HOURS + (CHECK_DAYS + 1) * 24; // Μία ημέρα παραπάνω, για τη σημερινή που δεν έκλεισε
+        List<Candle> candles = market.getClosedHours(symbol, hours);
+        List<Candle> btc = BTC.equals(symbol) ? candles : market.getClosedHours(BTC, hours);
+        List<PastForecast> past = mlClient.getPastVolatility(new PastVolatilityRequest(symbol, candles, btc, CHECK_DAYS));
+        if (!past.isEmpty()) pastVolatility.put(symbol, past);
+        return past;
     }
 
     // Όλα τα νομίσματα μαζί, για την κατάταξη. Όσα αποτύχουν λείπουν από τη λίστα.

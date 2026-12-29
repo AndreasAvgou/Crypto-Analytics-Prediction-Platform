@@ -3,7 +3,8 @@ from fastapi import FastAPI, HTTPException
 
 import volatility
 from inference import perform_inference
-from schemas import PredictionRequest, PredictionResponse, VolatilityRequest, VolatilityResponse
+from schemas import (PastForecast, PastVolatilityRequest, PredictionRequest, PredictionResponse, VolatilityRequest,
+                     VolatilityResponse)
 
 app = FastAPI(title="Enterprise Crypto ML Service")
 
@@ -32,3 +33,11 @@ def predict_volatility(request: VolatilityRequest):
         raise HTTPException(status_code=404, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+
+
+@app.post("/volatility/history", response_model=list[PastForecast])
+def past_volatility(request: PastVolatilityRequest):
+    try:
+        return volatility.past_forecasts(to_array(request.candles), to_array(request.btc), request.days)
+    except (FileNotFoundError, KeyError):
+        raise HTTPException(status_code=404, detail="volatility.json: χρειάζεται εκπαίδευση")

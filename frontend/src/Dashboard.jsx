@@ -12,6 +12,7 @@ import PriceChart from './PriceChart.jsx'
 import { inRange, RANGES } from './ranges.js'
 import RollingNumber from './RollingNumber.jsx'
 import Segmented from './Segmented.jsx'
+import VolatilityCheck from './VolatilityCheck.jsx'
 import VolatilityPanel from './VolatilityPanel.jsx'
 
 const REFRESH_MS = 60 * 1000
@@ -165,6 +166,8 @@ export default function Dashboard({ symbol, live, theme }) {
 
       <VolatilityPanel key={currency} symbol={symbol} price={price} digits={digits} shown={band !== null} onToggle={setBand} />
       </div>
+
+      <VolatilityCheck key={`check ${currency}`} symbol={symbol} digits={digits} theme={theme} accent={coinAccent(symbol, theme)} />
 
       <ForecastPanel key={currency} symbol={symbol} price={price} digits={digits} selected={forecast} onSelect={setForecast} />
     </main>
