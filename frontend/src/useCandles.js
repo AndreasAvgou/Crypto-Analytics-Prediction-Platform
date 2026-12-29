@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchCandles } from './api.js'
 
-const PARALLEL = 3 // Λίγα αιτήματα μαζί, ώστε να μην καθυστερεί το κεντρικό γράφημα
+const PARALLEL = 6 // Όσα ανοίγει μαζί ο browser προς τον ίδιο διακομιστή
 const EMPTY = {}
 const cache = {} // Μόνο στη μνήμη, για να μην αδειάζουν τα μικρά γραφήματα στην αλλαγή σελίδας
 

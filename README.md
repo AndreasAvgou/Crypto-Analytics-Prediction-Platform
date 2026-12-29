@@ -36,6 +36,12 @@ Trained models are not in the repository. After the first start, train them once
 docker compose exec ml-service python train.py
 ```
 
+The volatility forecast has its own model, shared by all coins, and trains in about two minutes:
+
+```
+docker compose exec ml-service python train_volatility.py
+```
+
 # Coins and models
 
 The coins are listed in `app.symbols` in `backend/src/main/resources/application.yaml`. After adding one, rebuild and train its models:
@@ -46,3 +52,9 @@ docker compose exec ml-service python train.py --symbols LTCUSDT
 ```
 
 The models predict the next hourly close from the previous 60. Each is tested on the most recent 15% of its data and compared with predicting no change. None of them meaningfully beats that baseline, so do not use them for trading.
+
+The volatility forecast estimates how far a price may move over the next 24 hours, not in which direction. On the most recent 180 days, held out from training, prices stayed inside its limits for the whole 24 hours about 80% of the time, which is the target. Its error was 14% lower than assuming the next day repeats the last one, and 7% lower than an average of the last day, week and month.
+
+# Credits
+
+Coin logos come from [web3icons](https://github.com/0xa3k5/web3icons) (MIT) and are trademarks of their projects. Coins without a logo show their first letter; to add one, put `SYMBOL.svg` in `frontend/src/logos`. The typeface is [Commissioner](https://github.com/kosbarts/Commissioner) (OFL).

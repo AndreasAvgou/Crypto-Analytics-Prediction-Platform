@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fetchCandles } from './api.js'
 import Change from './Change.jsx'
-import { coinName, ticker } from './coins.js'
+import CoinLogo from './CoinLogo.jsx'
+import { coinBand, coinName, ticker } from './coins.js'
 import ForecastPanel from './ForecastPanel.jsx'
 import { digitsFor, formatCompact, formatDate, formatDateTime, formatPrice, formatUsd } from './format.js'
 import { INDICATORS, WARMUP } from './indicators.js'
 import PriceChart from './PriceChart.jsx'
 import { inRange, RANGES } from './ranges.js'
 import Segmented from './Segmented.jsx'
+import VolatilityPanel from './VolatilityPanel.jsx'
 
 const REFRESH_MS = 60 * 1000
 const TYPES = [['line', 'Γραμμή'], ['candles', 'Κεριά']]
@@ -28,17 +30,18 @@ function savedIndicators() {
   return ['volume']
 }
 
+// Πού βρίσκεται η τιμή ανάμεσα στο χαμηλό και το υψηλό του 24ώρου
 function DayRange({ live, digits }) {
   const position = live && live.high > live.low ? ((live.price - live.low) / (live.high - live.low)) * 100 : 50
   return (
-    <div>
-      <div className="flex justify-between text-sm text-muted"><span>Χαμηλό 24ώρου</span><span>Υψηλό 24ώρου</span></div>
-      <div className="relative my-2 h-1.5 rounded-full bg-line">
-        <div className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-series transition-[left] duration-500"
+    <div className="w-full max-w-md text-sm tabular-nums">
+      <div className="relative h-2 rounded-full bg-current/25">
+        <div className="absolute top-1/2 h-5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current transition-[left] duration-500"
           style={{ left: `${Math.min(100, Math.max(0, position))}%` }} />
       </div>
-      <div className="flex justify-between text-sm font-semibold tabular-nums">
-        <span>{formatUsd(live?.low, digits)}</span><span>{formatUsd(live?.high, digits)}</span>
+      <div className="mt-2.5 flex justify-between gap-4">
+        <span>Χαμηλό <span className="font-bold">{formatUsd(live?.low, digits)}</span></span>
+        <span>Υψηλό <span className="font-bold">{formatUsd(live?.high, digits)}</span></span>
       </div>
     </div>
   )
@@ -51,6 +54,7 @@ export default function Dashboard({ symbol, live, theme }) {
   const [chart, setChart] = useState({ history: null, loading: true, failed: false })
   const [attempt, setAttempt] = useState(0)
   const [forecast, setForecast] = useState(null)
+  const [band, setBand] = useState(null) // Όρια διακύμανσης, όταν φαίνονται στο γράφημα
 
   useEffect(() => {
     let stopped = false
@@ -78,28 +82,33 @@ export default function Dashboard({ symbol, live, theme }) {
 
   return (
     <main className="min-w-0 space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-muted">{coinName(symbol)} <span className="text-sm">{ticker(symbol)} / USDT</span></h2>
-          <p className="mt-1 flex flex-wrap items-baseline gap-x-4">
-            <span key={price} className={`-mx-1 rounded px-1 text-4xl font-semibold tabular-nums sm:text-5xl ${direction}`}>{formatUsd(price, digits)}</span>
-            <span><Change value={live?.change} /> <span className="text-sm text-muted">24 ώρες</span></span>
-          </p>
+      <section className="band rounded-3xl p-5 sm:p-7" style={coinBand(symbol, theme)}>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="flex min-w-0 items-center gap-3">
+            <CoinLogo symbol={symbol} size={44} className="ring-2 ring-current/30" />
+            <span className="min-w-0"><span className="block truncate text-xl leading-tight font-bold">{coinName(symbol)}</span> <span className="text-sm">{ticker(symbol)} / USDT</span></span>
+          </h2>
+          <a href={`#/compare/${symbol},${symbol === 'BTCUSDT' ? 'ETHUSDT' : 'BTCUSDT'}`}
+            className="inline-flex h-10 shrink-0 items-center rounded-xl bg-(--chip) px-4 text-sm font-medium hover:underline">Σύγκριση</a>
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
-          <p>Όγκος 24ώρου <span className="font-semibold text-ink">{formatCompact(live?.volume)} $</span></p>
-          <a href={`#/compare/${symbol},${symbol === 'BTCUSDT' ? 'ETHUSDT' : 'BTCUSDT'}`} className="inline-flex h-9 items-center rounded-md border border-line bg-surface px-3 text-ink">Σύγκριση</a>
+        <p className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+          <span key={price} className={`-mx-2 rounded-xl px-2 text-5xl leading-none font-bold tracking-[-0.03em] tabular-nums sm:text-7xl ${direction}`}>{formatUsd(price, digits)}</span>
+          <span className="text-2xl font-bold"><Change value={live?.change} plain /> <span className="text-sm font-normal">24 ώρες</span></span>
+        </p>
+        <div className="mt-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <DayRange live={live} digits={digits} />
+          <p className="text-sm">Όγκος 24ώρου <span className="block text-2xl font-bold tabular-nums">{formatCompact(live?.volume)} $</span></p>
         </div>
-      </div>
+      </section>
 
-      <section className="rounded-lg border border-line bg-surface p-4 sm:p-5">
+      <section className="rounded-3xl bg-surface p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center gap-3">
           <Segmented label="Διάστημα" options={RANGES} value={range} onChange={setRange} />
           <Segmented label="Τύπος γραφήματος" options={TYPES} value={type} onChange={setType} />
           <div role="group" aria-label="Δείκτες" className="flex flex-wrap gap-1">
             {INDICATORS.map(({ id, label, title }) => (
               <button key={id} type="button" title={title} aria-pressed={indicators.includes(id)} onClick={() => toggleIndicator(id)}
-                className={`h-9 cursor-pointer rounded-md border px-3 text-sm transition-colors ${indicators.includes(id) ? 'border-ink text-ink' : 'border-line text-muted hover:text-ink'}`}>
+                className={`h-10 cursor-pointer rounded-xl border-2 px-3 text-sm transition-colors ${indicators.includes(id) ? 'border-ink text-ink' : 'border-transparent bg-page text-muted hover:text-ink'}`}>
                 {label}
               </button>
             ))}
@@ -109,11 +118,11 @@ export default function Dashboard({ symbol, live, theme }) {
         {failed ? (
           <div className="flex h-96 flex-col items-center justify-center gap-3 text-sm">
             <p>Δεν φορτώθηκε το ιστορικό τιμών.</p>
-            <button type="button" onClick={() => setAttempt((n) => n + 1)} className="h-9 cursor-pointer rounded-md border border-line px-3">Δοκίμασε ξανά</button>
+            <button type="button" onClick={() => setAttempt((n) => n + 1)} className="h-10 cursor-pointer rounded-xl bg-page px-4 hover:bg-line">Δοκίμασε ξανά</button>
           </div>
         ) : candles ? (
           <div className={`transition-opacity ${loading ? 'opacity-50' : ''}`}>
-            <PriceChart history={history} from={candles[0].time} view={chart.range} indicators={indicators} type={type} theme={theme} digits={digits} livePrice={loading ? null : live?.price} forecast={forecast} />
+            <PriceChart history={history} from={candles[0].time} view={chart.range} indicators={indicators} type={type} theme={theme} digits={digits} livePrice={loading ? null : live?.price} forecast={forecast} band={band} />
           </div>
         ) : <p className="flex h-96 items-center justify-center text-sm text-muted">Φόρτωση…</p>}
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3 text-sm">
@@ -143,7 +152,7 @@ export default function Dashboard({ symbol, live, theme }) {
         </div>
       </section>
 
-      <section className="rounded-lg border border-line bg-surface p-4 sm:p-5"><DayRange live={live} digits={digits} /></section>
+      <VolatilityPanel symbol={symbol} price={price} digits={digits} shown={band !== null} onToggle={setBand} />
 
       <ForecastPanel symbol={symbol} price={price} digits={digits} selected={forecast} onSelect={setForecast} />
     </main>

@@ -2,6 +2,8 @@ package com.crypto.predictor.client;
 
 import com.crypto.predictor.dto.MlRequest;
 import com.crypto.predictor.dto.MlResponse;
+import com.crypto.predictor.dto.VolatilityForecast;
+import com.crypto.predictor.dto.VolatilityRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -21,5 +23,13 @@ public class MlClient {
                 .body(new MlRequest(symbol, algo, prices))
                 .retrieve()
                 .body(MlResponse.class);
+    }
+
+    public VolatilityForecast getVolatility(VolatilityRequest request) {
+        return restClient.post()
+                .uri("/volatility")
+                .body(request)
+                .retrieve()
+                .body(VolatilityForecast.class);
     }
 }

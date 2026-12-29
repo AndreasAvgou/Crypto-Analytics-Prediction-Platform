@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Change from './Change.jsx'
+import CoinLogo from './CoinLogo.jsx'
 import { coinName, ticker } from './coins.js'
 import { formatCompact, formatUsd } from './format.js'
 import Sparkline from './Sparkline.jsx'
@@ -32,11 +33,11 @@ export default function MarketTable({ symbols, snapshot, tickers, candles }) {
   const toggle = (id) => setSort((c) => (c.id === id ? { id, dir: -c.dir } : { id, dir: id === 'name' ? 1 : -1 }))
 
   return (
-    <section className="rounded-lg border border-line bg-surface p-4 sm:p-5">
+    <section className="rounded-3xl bg-surface p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-semibold">Όλα τα νομίσματα</h2>
+        <h2 className="text-2xl font-bold">Όλα τα νομίσματα</h2>
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Αναζήτηση σε ${symbols.length} νομίσματα`}
-          aria-label="Αναζήτηση νομίσματος" className="h-9 w-64 max-w-full rounded-md border border-line bg-surface px-3 text-sm placeholder:text-muted" />
+          aria-label="Αναζήτηση νομίσματος" className="h-10 w-64 max-w-full rounded-xl bg-page px-4 text-sm placeholder:text-muted" />
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-right text-sm tabular-nums">
@@ -58,16 +59,17 @@ export default function MarketTable({ symbols, snapshot, tickers, candles }) {
               const live = tickers[s]
               return (
                 <tr key={s} className="relative border-t border-line hover:bg-page">
-                  <td className="py-2 text-left">
-                    <a href={`#/${s}`} className="after:absolute after:inset-0">
-                      <span className="font-semibold">{coinName(s)}</span> <span className="text-xs text-muted">{ticker(s)}</span>
+                  <td className="py-2.5 pr-2 text-left">
+                    <a href={`#/${s}`} className="inline-flex items-center gap-3 after:absolute after:inset-0">
+                      <CoinLogo symbol={s} size={32} />
+                      <span><span className="block leading-tight font-semibold">{coinName(s)}</span> <span className="text-xs text-muted">{ticker(s)}</span></span>
                     </a>
                   </td>
-                  <td className="pl-4 whitespace-nowrap">{formatUsd(live?.price)}</td>
+                  <td className="pl-4 font-semibold whitespace-nowrap">{formatUsd(live?.price)}</td>
                   <td className="pl-4"><Change value={live?.change} /></td>
                   <td className="pl-4"><Change value={weekChange(live, candles[s])} /></td>
                   <td className="pl-4 whitespace-nowrap">{formatCompact(live?.volume)} $</td>
-                  <td className="hidden pl-6 sm:table-cell"><span className="inline-block align-middle"><Sparkline candles={candles[s]} width={112} /></span></td>
+                  <td className="hidden pl-6 sm:table-cell"><span className="inline-block align-middle"><Sparkline candles={candles[s]} width={128} height={34} /></span></td>
                 </tr>
               )
             })}

@@ -11,7 +11,7 @@ function formatTick(time, type) {
 export const chartOptions = (daily) => ({
   autoSize: true,
   layout: {
-    background: { color: 'transparent' }, textColor: cssColor('--muted'), fontFamily: 'system-ui, sans-serif',
+    background: { color: 'transparent' }, textColor: cssColor('--muted'), fontFamily: "'Commissioner Variable', system-ui, sans-serif",
     panes: { separatorColor: cssColor('--line') },
   },
   grid: { vertLines: { visible: false }, horzLines: { color: cssColor('--line') } },

@@ -24,12 +24,10 @@ public class BinanceMarketClient {
                 .toList();
     }
 
-    // Τα τελευταία ωριαία κλεισίματα, χωρίς την ώρα που τρέχει
-    public List<Double> getHourlyCloses(String symbol, int count) {
-        return getCandles(symbol, "1h", count + 1).stream()
-                .limit(count)
-                .map(Candle::close)
-                .toList();
+    // Τα τελευταία ωριαία κεριά, χωρίς την ώρα που τρέχει
+    public List<Candle> getClosedHours(String symbol, int count) {
+        List<Candle> candles = getCandles(symbol, "1h", count + 1);
+        return candles.subList(0, Math.max(0, candles.size() - 1));
     }
 
     private static double number(Object value) {

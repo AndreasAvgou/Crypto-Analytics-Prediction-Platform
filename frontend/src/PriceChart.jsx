@@ -47,7 +47,7 @@ function addIndicator(chart, { id, color }, digits) {
 }
 
 // history: όλα τα κεριά, μαζί με όσα χρειάζονται μόνο για τους δείκτες. from: το πρώτο που φαίνεται.
-export default function PriceChart({ history, from, view, indicators, type, theme, digits, livePrice, forecast }) {
+export default function PriceChart({ history, from, view, indicators, type, theme, digits, livePrice, forecast, band }) {
   const container = useRef(null)
   const chartRef = useRef(null)
   const zoom = useRef({})
@@ -116,6 +116,28 @@ export default function PriceChart({ history, from, view, indicators, type, them
     })
     return () => { if (chartRef.current?.price === series) series.removePriceLine(line) }
   }, [forecast, active, type, theme, digits, daily])
+
+  // Τα όρια μπορεί να είναι έξω από τις τιμές του διαστήματος, οπότε μεγαλώνει και η κλίμακα για να φαίνονται
+  useEffect(() => {
+    const series = chartRef.current?.price
+    if (!series || !band) return undefined
+    const lines = [[band.high, 'Πάνω όριο'], [band.low, 'Κάτω όριο']].map(([price, title]) => series.createPriceLine({
+      price, title, color: cssColor('--series'), lineStyle: LineStyle.LargeDashed, lineWidth: 2,
+    }))
+    series.applyOptions({
+      autoscaleInfoProvider: (original) => {
+        const info = original()
+        if (!info?.priceRange) return info
+        const { minValue, maxValue } = info.priceRange
+        return { ...info, priceRange: { minValue: Math.min(minValue, band.low), maxValue: Math.max(maxValue, band.high) } }
+      },
+    })
+    return () => {
+      if (chartRef.current?.price !== series) return
+      lines.forEach((l) => series.removePriceLine(l))
+      series.applyOptions({ autoscaleInfoProvider: (original) => original() })
+    }
+  }, [band, active, type, theme, digits, daily])
 
   const hoveredIndex = hoveredTime === null ? -1 : rows.findIndex((r) => r.time === hoveredTime)
   const hovered = rows[hoveredIndex]
