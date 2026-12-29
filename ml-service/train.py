@@ -4,7 +4,6 @@
 """
 import argparse
 import json
-import os
 import time
 import urllib.request
 from datetime import datetime, timezone
@@ -14,13 +13,11 @@ import numpy as np
 import tensorflow as tf
 from sklearn.ensemble import RandomForestRegressor
 
+from market_data import HOUR_MS, configured_symbols
 from model_loader import MODELS_DIR, info_path, model_path
 from preprocessing import WINDOW, to_input, to_returns
 
-HOUR_MS = 3_600_000
 MIN_HOURS = 365 * 24
-# Η λίστα νομισμάτων ορίζεται στο backend/src/main/resources/application.yaml
-SYMBOLS_URL = os.environ.get("SYMBOLS_URL", "http://backend:8080/api/v1/market/symbols")
 
 
 def download_closes(symbol: str, days: int) -> np.ndarray:
@@ -34,11 +31,6 @@ def download_closes(symbol: str, days: int) -> np.ndarray:
         if len(rows) < 1000:
             return np.array(closes)
         start = rows[-1][0] + HOUR_MS
-
-
-def configured_symbols() -> list:
-    with urllib.request.urlopen(SYMBOLS_URL, timeout=30) as response:
-        return json.load(response)
 
 
 def build_network(algo: str) -> tf.keras.Model:

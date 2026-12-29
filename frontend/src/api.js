@@ -10,3 +10,4 @@ async function getJson(url) {
 export const fetchSymbols = () => getJson('/api/v1/market/symbols')
 export const fetchCandles = (symbol, range, warmup = 0) => getJson(`/api/v1/market/candles/${symbol}?range=${range}&warmup=${warmup}`)
 export const fetchForecast = (symbol, algo) => getJson(`/api/v1/predict/${symbol}?algo=${algo}`)
+export const fetchVolatility = (symbol) => getJson(`/api/v1/predict/${symbol}/volatility`)

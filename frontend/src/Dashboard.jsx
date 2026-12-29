@@ -9,6 +9,7 @@ import { INDICATORS, WARMUP } from './indicators.js'
 import PriceChart from './PriceChart.jsx'
 import { inRange, RANGES } from './ranges.js'
 import Segmented from './Segmented.jsx'
+import VolatilityPanel from './VolatilityPanel.jsx'
 
 const REFRESH_MS = 60 * 1000
 const TYPES = [['line', 'Γραμμή'], ['candles', 'Κεριά']]
@@ -53,6 +54,7 @@ export default function Dashboard({ symbol, live, theme }) {
   const [chart, setChart] = useState({ history: null, loading: true, failed: false })
   const [attempt, setAttempt] = useState(0)
   const [forecast, setForecast] = useState(null)
+  const [band, setBand] = useState(null) // Όρια διακύμανσης, όταν φαίνονται στο γράφημα
 
   useEffect(() => {
     let stopped = false
@@ -120,7 +122,7 @@ export default function Dashboard({ symbol, live, theme }) {
           </div>
         ) : candles ? (
           <div className={`transition-opacity ${loading ? 'opacity-50' : ''}`}>
-            <PriceChart history={history} from={candles[0].time} view={chart.range} indicators={indicators} type={type} theme={theme} digits={digits} livePrice={loading ? null : live?.price} forecast={forecast} />
+            <PriceChart history={history} from={candles[0].time} view={chart.range} indicators={indicators} type={type} theme={theme} digits={digits} livePrice={loading ? null : live?.price} forecast={forecast} band={band} />
           </div>
         ) : <p className="flex h-96 items-center justify-center text-sm text-muted">Φόρτωση…</p>}
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3 text-sm">
@@ -149,6 +151,8 @@ export default function Dashboard({ symbol, live, theme }) {
           )}
         </div>
       </section>
+
+      <VolatilityPanel symbol={symbol} price={price} digits={digits} shown={band !== null} onToggle={setBand} />
 
       <ForecastPanel symbol={symbol} price={price} digits={digits} selected={forecast} onSelect={setForecast} />
     </main>
