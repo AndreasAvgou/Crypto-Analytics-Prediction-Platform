@@ -4,8 +4,9 @@ import Change from './Change.jsx'
 import CoinLogo from './CoinLogo.jsx'
 import { coinAccent, coinName, ticker } from './coins.js'
 import FavoriteButton from './FavoriteButton.jsx'
+import { useCurrency } from './currency.js'
 import ForecastPanel from './ForecastPanel.jsx'
-import { digitsFor, formatCompact, formatDate, formatDateTime, formatPrice, formatUsd } from './format.js'
+import { digitsFor, formatDate, formatDateTime, formatPrice, formatCash, formatVolume } from './format.js'
 import { INDICATORS, WARMUP } from './indicators.js'
 import PriceChart from './PriceChart.jsx'
 import { inRange, RANGES } from './ranges.js'
@@ -17,10 +18,10 @@ const REFRESH_MS = 60 * 1000
 const TYPES = [['line', 'Γραμμή'], ['candles', 'Κεριά']]
 
 // Κατεβάζει τα κεριά που δείχνει το γράφημα, χωρίς να αποθηκεύεται κάτι στην εφαρμογή
-function downloadCsv(symbol, range, candles) {
+function downloadCsv(symbol, range, currency, candles) {
   const rows = candles.map((c) => [new Date(c.time * 1000).toISOString(), c.open, c.high, c.low, c.close, c.volume].join(','))
   const url = URL.createObjectURL(new Blob([['Time,Open,High,Low,Close,Volume', ...rows].join('\n')], { type: 'text/csv' }))
-  Object.assign(document.createElement('a'), { href: url, download: `${symbol}_${range}.csv` }).click()
+  Object.assign(document.createElement('a'), { href: url, download: `${ticker(symbol)}_${currency}_${range}.csv` }).click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
@@ -38,7 +39,7 @@ function DayRange({ live, digits }) {
   return (
     <div className="text-sm tabular-nums">
       <div className="flex justify-between gap-4 text-muted"><span>Χαμηλό 24ώρου</span><span>Υψηλό 24ώρου</span></div>
-      <div className="mt-1 flex justify-between gap-4 text-lg font-semibold"><span>{formatUsd(live?.low, digits)}</span><span>{formatUsd(live?.high, digits)}</span></div>
+      <div className="mt-1 flex justify-between gap-4 text-lg font-semibold"><span>{formatCash(live?.low, digits)}</span><span>{formatCash(live?.high, digits)}</span></div>
       <div className="relative mt-3 h-1.5 rounded-full bg-fill-strong">
         <div className="absolute inset-y-0 left-0 rounded-full bg-accent transition-[width] duration-500" style={{ width: `${Math.min(100, Math.max(0, position))}%` }} />
         <div className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink ring-4 ring-surface transition-[left] duration-500"
@@ -53,6 +54,7 @@ export default function Dashboard({ symbol, live, theme }) {
   const [type, setType] = useState('line')
   const [indicators, setIndicators] = useState(savedIndicators)
   const [chart, setChart] = useState({ history: null, loading: true, failed: false })
+  const currency = useCurrency()
   const [attempt, setAttempt] = useState(0)
   const [forecast, setForecast] = useState(null)
   const [band, setBand] = useState(null) // Όρια διακύμανσης, όταν φαίνονται στο γράφημα
@@ -61,14 +63,18 @@ export default function Dashboard({ symbol, live, theme }) {
     let stopped = false
     setChart((c) => ({ ...c, loading: true, failed: false }))
     const load = () => fetchCandles(symbol, range, WARMUP)
-      .then((history) => { if (!stopped) setChart({ history, range, loading: false, failed: false }) })
+      .then((history) => { if (!stopped) setChart({ history, range, currency, loading: false, failed: false }) })
     load().catch(() => { if (!stopped) setChart((c) => ({ ...c, loading: false, failed: true })) })
     // Ο όγκος και τα νέα κεριά δεν έρχονται με τη ζωντανή τιμή. Αν αποτύχει μια ανανέωση, μένουν τα προηγούμενα.
     const timer = setInterval(() => load().catch(() => {}), REFRESH_MS)
     return () => { stopped = true; clearInterval(timer) }
-  }, [symbol, range, attempt])
+  }, [symbol, range, attempt, currency])
 
-  const { history, loading, failed } = chart
+  // Ό,τι έχει μπει στο γράφημα είναι ποσό στο προηγούμενο νόμισμα
+  useEffect(() => { setForecast(null); setBand(null) }, [currency])
+
+  const { loading, failed } = chart
+  const history = chart.currency === currency ? chart.history : null
   const candles = useMemo(() => history && inRange(history, chart.range), [history, chart.range])
   const price = live?.price ?? candles?.at(-1).close
   const digits = digitsFor(price ?? 1)
@@ -86,7 +92,7 @@ export default function Dashboard({ symbol, live, theme }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <CoinLogo symbol={symbol} size={56} className="hero-logo" />
-            <h2 className="min-w-0 flex-1 @lg:flex-none"><span className="block truncate text-2xl leading-tight font-semibold">{coinName(symbol)}</span> <span className="text-sm text-muted">{ticker(symbol)} / USDT</span></h2>
+            <h2 className="min-w-0 flex-1 @lg:flex-none"><span className="block truncate text-2xl leading-tight font-semibold">{coinName(symbol)}</span> <span className="text-sm text-muted">{ticker(symbol)} / {currency === 'EUR' ? 'EUR' : 'USDT'}</span></h2>
             <FavoriteButton symbol={symbol} className="size-10 bg-fill text-muted hover:bg-fill-strong" />
             <div className="flex w-full gap-2 @lg:ml-auto @lg:w-auto @4xl:ml-0">
               {[['Σύγκριση', `#/compare/${symbol},${symbol === 'BTCUSDT' ? 'ETHUSDT' : 'BTCUSDT'}`], ['DCA', `#/dca/${symbol}`]].map(([label, href]) => (
@@ -95,12 +101,12 @@ export default function Dashboard({ symbol, live, theme }) {
             </div>
           </div>
           <p className="mt-5 flex flex-wrap items-end gap-x-5 gap-y-2">
-            <span className="text-5xl font-semibold tracking-[-0.045em] sm:text-7xl 2xl:text-8xl"><RollingNumber text={formatUsd(price, digits)} /></span>
+            <span className="text-5xl font-semibold tracking-[-0.045em] sm:text-7xl 2xl:text-8xl"><RollingNumber text={formatCash(price, digits)} /></span>
             <span className="mb-2 rounded-xl bg-fill px-3 py-1.5 text-lg font-semibold sm:mb-3"><Change value={live?.change} /> <span className="text-sm font-normal text-muted">24 ώρες</span></span>
           </p>
         </div>
         <div className="space-y-5">
-          <p className="flex items-baseline justify-between gap-4 text-sm text-muted">Όγκος 24ώρου <span className="text-lg font-semibold text-ink tabular-nums">{formatCompact(live?.volume)} $</span></p>
+          <p className="flex items-baseline justify-between gap-4 text-sm text-muted">Όγκος 24ώρου <span className="text-lg font-semibold text-ink tabular-nums">{formatVolume(live?.volume)}</span></p>
           <DayRange live={live} digits={digits} />
         </div>
       </section>
@@ -152,15 +158,15 @@ export default function Dashboard({ symbol, live, theme }) {
             </details>
           )}
           {candles && (
-            <button type="button" onClick={() => downloadCsv(symbol, chart.range, candles)} className="cursor-pointer underline underline-offset-4">Λήψη CSV</button>
+            <button type="button" onClick={() => downloadCsv(symbol, chart.range, currency, candles)} className="cursor-pointer underline underline-offset-4">Λήψη CSV</button>
           )}
         </div>
       </section>
 
-      <VolatilityPanel symbol={symbol} price={price} digits={digits} shown={band !== null} onToggle={setBand} />
+      <VolatilityPanel key={currency} symbol={symbol} price={price} digits={digits} shown={band !== null} onToggle={setBand} />
       </div>
 
-      <ForecastPanel symbol={symbol} price={price} digits={digits} selected={forecast} onSelect={setForecast} />
+      <ForecastPanel key={currency} symbol={symbol} price={price} digits={digits} selected={forecast} onSelect={setForecast} />
     </main>
   )
 }

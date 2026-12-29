@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Change from './Change.jsx'
 import CoinLogo from './CoinLogo.jsx'
 import { coinName, ticker } from './coins.js'
-import { formatChange, formatChangeShort, formatCompact, formatUsd } from './format.js'
+import { formatChange, formatChangeShort, formatCash, formatVolume } from './format.js'
 import { squarify } from './treemap.js'
 
 const FULL_COLOR = 0.04 // Από ±4% και πάνω το χρώμα είναι το πιο έντονο
@@ -28,7 +28,7 @@ function Tile({ tile, live, onHover, onLeave }) {
   const showName = h >= 14 && w >= name.length * 7
   const showChange = h >= size * 1.2 + small * 1.3 && w >= (change.length + 2) * small * 0.56
   return (
-    <a href={`#/${tile.symbol}`} aria-label={`${coinName(tile.symbol)}, ${formatChange(live?.change)} σε 24 ώρες, όγκος ${formatCompact(live?.volume)} $`}
+    <a href={`#/${tile.symbol}`} aria-label={`${coinName(tile.symbol)}, ${formatChange(live?.change)} σε 24 ώρες, όγκος ${formatVolume(live?.volume)}`}
       onPointerMove={(e) => onHover(tile, e)} onPointerLeave={onLeave} onFocus={() => onHover(tile)} onBlur={onLeave}
       className="absolute flex flex-col items-center justify-center overflow-hidden glide rounded-xl leading-tight whitespace-nowrap shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] hover:z-10 hover:outline-2 hover:outline-ink focus-visible:z-10"
       style={{ left: tile.x, top: tile.y, width: w, height: h, backgroundColor: tileColor(live?.change) }}>
@@ -48,9 +48,9 @@ function Tooltip({ hover, live, width }) {
       style={{ left, top: hover.y + 14, width: TOOLTIP_W }}>
       <p className="font-semibold">{coinName(hover.symbol)}</p>
       <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 [&>dd]:text-right [&>dd]:tabular-nums [&>dt]:text-muted">
-        <dt>Τιμή</dt><dd>{formatUsd(live?.price)}</dd>
+        <dt>Τιμή</dt><dd>{formatCash(live?.price)}</dd>
         <dt>24 ώρες</dt><dd><Change value={live?.change} /></dd>
-        <dt>Όγκος</dt><dd>{formatCompact(live?.volume)} $</dd>
+        <dt>Όγκος</dt><dd>{formatVolume(live?.volume)}</dd>
       </dl>
     </div>
   )

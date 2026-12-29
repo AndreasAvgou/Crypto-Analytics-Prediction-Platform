@@ -5,10 +5,13 @@ import CoinList from './CoinList.jsx'
 import { coinAccent } from './coins.js'
 import CommandPalette from './CommandPalette.jsx'
 import Compare, { MAX_COINS } from './Compare.jsx'
+import { setCurrency, useCurrency } from './currency.js'
 import Dashboard from './Dashboard.jsx'
 import Dca from './Dca.jsx'
 import { useFavorites } from './favorites.js'
+import { formatPrice } from './format.js'
 import Market from './Market.jsx'
+import Segmented from './Segmented.jsx'
 import { useLivePrices } from './useLivePrices.js'
 import VolatilityRanking from './VolatilityRanking.jsx'
 
@@ -44,7 +47,9 @@ export default function App() {
   const [symbols, setSymbols] = useState([])
   const [page, setPage] = useState(readPage)
   const [theme, setTheme] = useState(document.documentElement.dataset.theme)
-  const { tickers, connected } = useLivePrices(symbols)
+  const { tickers, connected, euro } = useLivePrices(symbols)
+  const currency = useCurrency()
+  const rate = euro && `1 € = ${formatPrice(euro.price, 4)} $`
   // Για τις λίστες. Το symbols κρατά τη σειρά του, για να μην ξανασυνδέονται οι ζωντανές τιμές σε κάθε αστέρι.
   const favorites = useFavorites()
   const favoritesFirst = useMemo(() => [...favorites.filter((s) => symbols.includes(s)), ...symbols.filter((s) => !favorites.includes(s))], [favorites, symbols])
@@ -126,7 +131,7 @@ export default function App() {
     <div className="mx-auto max-w-[110rem] px-4 py-5 sm:px-6 2xl:px-10">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="contents items-center gap-6 sm:flex">
-          <h1 className="flex items-center gap-2.5 text-xl font-bold">
+          <h1 className="flex items-center gap-2 text-[1.05rem] font-bold sm:gap-2.5 sm:text-xl">
             <img src="/icon.svg" alt="" className="size-8" />Crypto Analytics
           </h1>
           {lastCoin && (
@@ -139,13 +144,17 @@ export default function App() {
             </nav>
           )}
         </div>
-        <div className="ml-auto flex items-center gap-3 text-sm">
+        <div className="ml-auto flex items-center gap-2 text-sm sm:gap-3">
           {symbols.length > 0 && (
-            <span className="mr-1 inline-flex items-center gap-2 text-muted">
+            <span className="inline-flex items-center gap-2 text-muted sm:mr-1">
               <span aria-hidden="true" className={connected ? 'text-good' : 'text-critical'}>{connected ? '●' : '▲'}</span>
               <span className="sr-only sm:not-sr-only">{connected ? 'Ζωντανά' : 'Σύνδεση…'}</span>
             </span>
           )}
+          {rate && <span className="hidden whitespace-nowrap text-muted tabular-nums min-[90rem]:inline" title="Ζωντανή ισοτιμία από τη Binance">{rate}</span>}
+          <span className="hidden sm:block"><Segmented label="Νόμισμα τιμών" value={currency} onChange={setCurrency} options={[['USD', '$', 'Τιμές σε δολάρια'], ['EUR', '€', 'Τιμές σε ευρώ']]} /></span>
+          <button type="button" onClick={() => setCurrency(currency === 'EUR' ? 'USD' : 'EUR')} aria-label={currency === 'EUR' ? 'Τιμές σε δολάρια' : 'Τιμές σε ευρώ'}
+            className="size-10 cursor-pointer rounded-xl bg-fill text-lg font-semibold transition-colors hover:bg-fill-strong sm:hidden">{currency === 'EUR' ? '€' : '$'}</button>
           <button type="button" onClick={() => setSearching(true)} aria-label="Αναζήτηση" className="flex h-10 cursor-pointer items-center gap-3 rounded-xl bg-fill px-3 text-muted transition-colors hover:bg-fill-strong">
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
             <span className="hidden md:inline">Αναζήτηση</span><kbd className="hidden rounded-md bg-fill px-1.5 py-0.5 font-sans text-xs md:inline">Ctrl K</kbd>
@@ -162,7 +171,7 @@ export default function App() {
       </header>
       <CommandPalette symbols={favoritesFirst} tickers={tickers} open={searching} onClose={() => setSearching(false)} />
       {!symbols.length && <p className="text-sm text-muted">Σύνδεση με την υπηρεσία…</p>}
-      {symbols.length > 0 && onMarket && <Market symbols={symbols} tickers={tickers} />}
+      {symbols.length > 0 && onMarket && <Market symbols={symbols} tickers={tickers} rate={rate} />}
       {symbols.length > 0 && onVolatility && <VolatilityRanking symbols={symbols} tickers={tickers} />}
       {onDca && dcaCoin && (
         <Dca symbols={favoritesFirst} symbol={dcaCoin} live={tickers[dcaCoin]} theme={theme} onSelect={(s) => window.location.replace(`#/dca/${s}`)} />

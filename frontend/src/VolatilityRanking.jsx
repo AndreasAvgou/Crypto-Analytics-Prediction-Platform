@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { fetchAllVolatility } from './api.js'
 import CoinLogo from './CoinLogo.jsx'
 import { coinName, ticker } from './coins.js'
+import { useCurrency } from './currency.js'
 import FavoriteButton from './FavoriteButton.jsx'
 import { useFavorites } from './favorites.js'
-import { formatDateTime, formatPercent, formatPrice, formatUsd } from './format.js'
+import { formatDateTime, formatPercent, formatPrice, formatCash } from './format.js'
 import Segmented from './Segmented.jsx'
 import { LevelBars, LEVELS, levelStep } from './VolatilityPanel.jsx'
 
@@ -50,10 +51,12 @@ export default function VolatilityRanking({ symbols, tickers }) {
   const [{ forecasts, failed }, setState] = useState({})
   const [order, setOrder] = useState('wild')
   const favorites = useFavorites()
+  const currency = useCurrency()
 
   useEffect(() => {
     let stopped = false
     let timer
+    setState({})
     const load = () => fetchAllVolatility()
       .then((list) => {
         if (stopped) return
@@ -68,7 +71,7 @@ export default function VolatilityRanking({ symbols, tickers }) {
       })
     load()
     return () => { stopped = true; clearTimeout(timer) }
-  }, [symbols])
+  }, [symbols, currency])
 
   if (!forecasts) {
     return (
@@ -123,8 +126,8 @@ export default function VolatilityRanking({ symbols, tickers }) {
                     </td>
                     <td className="pl-2 text-base sm:pl-4 font-semibold whitespace-nowrap">±{formatPrice(move(f) * 100, 1)}%</td>
                     <td className="hidden pl-6 md:table-cell"><RangeBar forecast={f} price={tickers[f.symbol]?.price} scale={scale} /></td>
-                    <td className="hidden pl-6 whitespace-nowrap lg:table-cell">{formatUsd(f.low)}</td>
-                    <td className="hidden pl-6 whitespace-nowrap lg:table-cell">{formatUsd(f.high)}</td>
+                    <td className="hidden pl-6 whitespace-nowrap lg:table-cell">{formatCash(f.low)}</td>
+                    <td className="hidden pl-6 whitespace-nowrap lg:table-cell">{formatCash(f.high)}</td>
                     <td className="pl-3 text-left sm:pl-8">
                       {step === null ? <span className="text-muted">Λίγο ιστορικό</span>
                         : <><LevelBars step={step} className="h-1.5 w-16 sm:w-24" /><span className="mt-1 block text-xs text-muted">{LEVELS[step].replace(' από το συνηθισμένο', '')}</span></>}

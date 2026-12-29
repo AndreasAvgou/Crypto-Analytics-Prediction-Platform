@@ -47,7 +47,7 @@ function limits(values) {
 }
 
 // Πιθανές πορείες της τιμής με τη διακύμανση του νομίσματος, χωρίς υπόθεση για άνοδο ή πτώση.
-// Όλα τα ποσά είναι για αγορές του 1 $, οπότε πολλαπλασιάζονται με το ποσό του χρήστη.
+// Όλα τα ποσά είναι για αγορές του 1 $ ή €, οπότε πολλαπλασιάζονται με το ποσό του χρήστη.
 export function forecastDca({ volatility, frequency, months, start, fee }) {
   const end = purchaseDate(start, 'month', months)
   const total = (end - start) / DAY
