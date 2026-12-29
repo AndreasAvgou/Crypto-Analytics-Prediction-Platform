@@ -4,7 +4,7 @@ import { coinName } from './coins.js'
 import { formatChangeShort, formatDateTime, formatPercent, formatUsd } from './format.js'
 
 const REFRESH_MS = 10 * 60 * 1000 // Αλλάζει μία φορά την ώρα, όταν κλείνει νέο ωριαίο κερί
-const LEVELS = ['Πολύ πιο ήρεμα από το συνηθισμένο', 'Πιο ήρεμα από το συνηθισμένο', 'Όπως συνήθως', 'Πιο έντονα από το συνηθισμένο', 'Πολύ πιο έντονα από το συνηθισμένο']
+export const LEVELS = ['Πολύ πιο ήρεμα από το συνηθισμένο', 'Πιο ήρεμα από το συνηθισμένο', 'Όπως συνήθως', 'Πιο έντονα από το συνηθισμένο', 'Πολύ πιο έντονα από το συνηθισμένο']
 
 function describeError(error) {
   if (error.details?.includes('volatility.json')) return 'Δεν υπάρχει μοντέλο. Χρειάζεται εκπαίδευση με το train_volatility.py.'
@@ -12,13 +12,21 @@ function describeError(error) {
   return 'Η πρόβλεψη απέτυχε. Θα γίνει νέα προσπάθεια σε λίγο.'
 }
 
+export const levelStep = (level) => Math.min(LEVELS.length - 1, Math.floor(level * LEVELS.length))
+
+export function LevelBars({ step, className }) {
+  return (
+    <div className={`flex gap-1 ${className}`} aria-hidden="true">
+      {LEVELS.map((label, i) => <span key={label} className={`grow rounded-full ${i <= step ? 'bg-accent' : 'bg-fill-strong'}`} />)}
+    </div>
+  )
+}
+
 function LevelMeter({ symbol, level }) {
-  const step = Math.min(LEVELS.length - 1, Math.floor(level * LEVELS.length))
+  const step = levelStep(level)
   return (
     <div>
-      <div className="flex h-3 max-w-xs gap-1" aria-hidden="true">
-        {LEVELS.map((label, i) => <span key={label} className={`grow rounded-full ${i <= step ? 'bg-accent' : 'bg-fill-strong'}`} />)}
-      </div>
+      <LevelBars step={step} className="h-3 max-w-xs" />
       <p className="mt-2.5"><span className="font-semibold">{LEVELS[step]}</span> <span className="text-muted">για το {coinName(symbol)}, με βάση το ιστορικό του έως έναν χρόνο πίσω.</span></p>
     </div>
   )
