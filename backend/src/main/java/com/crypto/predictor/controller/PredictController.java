@@ -8,9 +8,18 @@ import com.crypto.predictor.dto.VolatilityForecast;
 import com.crypto.predictor.dto.VolatilityRequest;
 import com.crypto.predictor.service.PreprocessingService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/predict")
 @RequiredArgsConstructor
@@ -24,6 +33,14 @@ public class PredictController {
     private final BinanceMarketClient market;
     private final PreprocessingService preprocessing;
     private final MlClient mlClient;
+
+    private static final int PARALLEL = 8;
+
+    @Value("${app.symbols}")
+    private List<String> symbols;
+
+    // Μόνο στη μνήμη. Η πρόβλεψη αλλάζει όταν κλείσει νέο ωριαίο κερί.
+    private final Map<String, VolatilityForecast> volatility = new ConcurrentHashMap<>();
 
     @GetMapping("/{symbol}")
     public MlResponse getLiveForecast(@PathVariable String symbol, @RequestParam String algo) {
@@ -40,8 +57,45 @@ public class PredictController {
     // Πόσο θα κινηθεί η τιμή το επόμενο 24ωρο, όχι προς τα πού
     @GetMapping("/{symbol}/volatility")
     public VolatilityForecast getVolatility(@PathVariable String symbol) {
-        List<Candle> candles = market.getClosedHours(symbol, VOLATILITY_HOURS);
-        List<Candle> btc = BTC.equals(symbol) ? candles : market.getClosedHours(BTC, VOLATILITY_HOURS);
-        return mlClient.getVolatility(new VolatilityRequest(symbol, candles, btc));
+        VolatilityForecast known = currentVolatility(symbol);
+        return known != null ? known : forecastVolatility(symbol, market.getClosedHours(BTC, VOLATILITY_HOURS));
+    }
+
+    // Όλα τα νομίσματα μαζί, για την κατάταξη. Όσα αποτύχουν λείπουν από τη λίστα.
+    @GetMapping("/volatility")
+    public List<VolatilityForecast> getAllVolatility() {
+        List<String> all = symbols.stream().map(String::trim).toList();
+        if (all.stream().anyMatch(s -> currentVolatility(s) == null)) {
+            List<Candle> btc = market.getClosedHours(BTC, VOLATILITY_HOURS);
+            try (var pool = Executors.newFixedThreadPool(PARALLEL)) {
+                List<Future<VolatilityForecast>> jobs = all.stream().map(s -> pool.submit(() -> {
+                    VolatilityForecast known = currentVolatility(s);
+                    return known != null ? known : forecastVolatility(s, btc);
+                })).toList();
+                return jobs.stream().map(PredictController::resultOrNull).filter(Objects::nonNull).toList();
+            }
+        }
+        return all.stream().map(volatility::get).toList();
+    }
+
+    private static VolatilityForecast resultOrNull(Future<VolatilityForecast> job) {
+        try {
+            return job.get();
+        } catch (Exception e) {
+            log.warn("Volatility forecast failed: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    private VolatilityForecast currentVolatility(String symbol) {
+        VolatilityForecast known = volatility.get(symbol);
+        return known != null && known.start() == Instant.now().getEpochSecond() / 3600 * 3600 ? known : null;
+    }
+
+    private VolatilityForecast forecastVolatility(String symbol, List<Candle> btc) {
+        List<Candle> candles = BTC.equals(symbol) ? btc : market.getClosedHours(symbol, VOLATILITY_HOURS);
+        VolatilityForecast forecast = mlClient.getVolatility(new VolatilityRequest(symbol, candles, btc));
+        volatility.put(symbol, forecast);
+        return forecast;
     }
 }
