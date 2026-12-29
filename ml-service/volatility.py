@@ -93,3 +93,22 @@ def forecast(symbol: str, candles: np.ndarray, btc: np.ndarray) -> dict:
         "coverage": coin["coverage"] if coin else None,
         "metrics": model["metrics"],
     }
+
+
+def past_forecasts(candles: np.ndarray, btc: np.ndarray, days: int) -> list:
+    """Τα όρια που θα έδινε το δοκιμαστικό μοντέλο στην αρχή κάθε ημέρας (UTC), και πού έφτασε τελικά η τιμή."""
+    trial = load_model()["trial"]
+    positions, x = features(candles, btc)
+    if not len(positions):
+        return []
+    start = candles[positions - 1, 0] + 3600
+    keep = (start % 86400 == 0) & (start >= trial["unseen_from"]) & (positions + HORIZON <= len(candles))
+    positions, x, start = positions[keep][-days:], x[keep][-days:], start[keep][-days:]
+    result = []
+    for i, move, time in zip(positions, np.exp(predict_log(trial, x)) * trial["band"], start):
+        price, day = float(candles[i - 1, 4]), candles[i:i + HORIZON]
+        low, high = price * float(np.exp(-move)), price * float(np.exp(move))
+        reached_low, reached_high = float(day[:, 3].min()), float(day[:, 2].max())
+        result.append({"time": int(time), "price": price, "low": low, "high": high, "reachedLow": reached_low,
+                       "reachedHigh": reached_high, "inside": low <= reached_low and reached_high <= high})
+    return result

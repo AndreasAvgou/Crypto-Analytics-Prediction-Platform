@@ -37,6 +37,20 @@ class VolatilityRequest(BaseModel):
     btc: List[Candle]
 
 
+class PastVolatilityRequest(VolatilityRequest):
+    days: int = Field(gt=0, le=180)
+
+
+class PastForecast(BaseModel):
+    time: int
+    price: float
+    low: float
+    high: float
+    reachedLow: float
+    reachedHigh: float
+    inside: bool
+
+
 class VolatilityResponse(BaseModel):
     symbol: str
     price: float

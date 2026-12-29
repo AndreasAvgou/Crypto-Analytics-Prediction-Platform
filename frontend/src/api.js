@@ -61,3 +61,15 @@ export const fetchForecast = (symbol, algo) => withRate(getJson(`/api/v1/predict
 }))
 export const fetchAllVolatility = () => withRate(getJson('/api/v1/predict/volatility'), (list, rate) => list.map((f) => limitsToEuro(f, rate)))
 export const fetchVolatility = (symbol) => withRate(getJson(`/api/v1/predict/${symbol}/volatility`), limitsToEuro)
+
+// Παλιές προβλέψεις: όλα τα ποσά μιας ημέρας με την ισοτιμία της αρχής της, ώστε να μην αλλάζει το αν βγήκε από τα όρια
+export async function fetchPastVolatility(symbol) {
+  const request = getJson(`/api/v1/predict/${symbol}/volatility/history`)
+  if (getCurrency() === 'USD') return request
+  const [days, euro] = await Promise.all([request, euroCandles('YEAR', 0)])
+  const rates = new Map(euro.map((e) => [e.time, e.open]))
+  return days.map((d) => {
+    const rate = rates.get(d.time) ?? euro.at(-1).close
+    return { ...limitsToEuro(d, rate), reachedLow: d.reachedLow / rate, reachedHigh: d.reachedHigh / rate }
+  })
+}

@@ -57,7 +57,8 @@ def train(candles: dict) -> dict:
     trial = fit(x[old], y[old])
     predicted = predict_log(trial, x)
     ratio = reach / np.exp(predicted)
-    inside = ratio <= np.quantile(ratio[middle], TARGET)
+    trial_band = float(np.quantile(ratio[middle], TARGET))
+    inside = ratio <= trial_band
 
     # Απλοί κανόνες για σύγκριση: «όσο το τελευταίο 24ωρο», «όσο η εβδομάδα», «όσο ο μήνας» και ο μέσος τους
     rules = {f"{w}h": x[:, k] for k, w in enumerate(WINDOWS) if w in (24, 168, 720)}
@@ -102,6 +103,8 @@ def train(candles: dict) -> dict:
     spread = {s: round(c["coverage"], 2) for s, c in sorted(coins.items(), key=lambda p: p[1]["coverage"] or 0) if c["coverage"]}
     print("Ανά νόμισμα:", spread)
     return {**final, "band": float(np.quantile(ratio[middle | test], TARGET)), "metrics": metrics, "coins": coins,
+            # Το δοκιμαστικό μοντέλο, για τον έλεγχο παλιών προβλέψεων σε ημέρες που δεν είχε δει
+            "trial": {**trial, "band": trial_band, "unseen_from": int(test_start)},
             "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
 
 
