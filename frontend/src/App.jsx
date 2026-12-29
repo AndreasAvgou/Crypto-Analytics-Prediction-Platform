@@ -6,11 +6,12 @@ import { coinAccent } from './coins.js'
 import CommandPalette from './CommandPalette.jsx'
 import Compare, { MAX_COINS } from './Compare.jsx'
 import Dashboard from './Dashboard.jsx'
+import Dca from './Dca.jsx'
 import Market from './Market.jsx'
 import { useLivePrices } from './useLivePrices.js'
 
 // Η σελίδα είναι στη διεύθυνση, ώστε να δουλεύει το «πίσω»: #/ για την αγορά, #/BTCUSDT για ένα νόμισμα,
-// #/compare/BTCUSDT,ETHUSDT για σύγκριση
+// #/compare/BTCUSDT,ETHUSDT για σύγκριση, #/dca/BTCUSDT για πρόβλεψη DCA
 const readPage = () => window.location.hash.replace(/^#\/?/, '')
 
 // Τα νομίσματα της σύγκρισης: από τη διεύθυνση, αλλιώς τα τελευταία που διάλεξες, αλλιώς τα τρία πρώτα
@@ -30,7 +31,7 @@ function withTransition(update) {
 function NavLink({ href, active, children }) {
   return (
     <a href={href} aria-current={active ? 'page' : undefined}
-      className={`rounded-xl px-4 py-2 font-medium transition-colors ${active ? 'bg-ink text-page' : 'text-muted hover:text-ink'}`}>
+      className={`rounded-xl px-3 py-2 font-medium sm:px-4 transition-colors ${active ? 'bg-ink text-page' : 'text-muted hover:text-ink'}`}>
       {children}
     </a>
   )
@@ -87,20 +88,22 @@ export default function App() {
   const symbol = symbols.includes(page) ? page : null // Χωρίς νόμισμα δείχνουμε την αγορά
   const onCoin = symbol !== null
   const onCompare = page.split('/')[0] === 'compare'
+  const onDca = page.split('/')[0] === 'dca'
   const compared = useMemo(() => comparedCoins(page, symbols), [page, symbols])
 
-  useEffect(() => { window.scrollTo(0, 0) }, [onCoin, onCompare])
+  useEffect(() => { window.scrollTo(0, 0) }, [onCoin, onCompare, onDca])
   useEffect(() => { if (symbol) localStorage.setItem('symbol', symbol) }, [symbol])
 
   useEffect(() => { if (onCompare && compared.length) localStorage.setItem('compare', compared.join(',')) }, [onCompare, compared])
 
-  // Το φως του φόντου: χρώμα του νομίσματος, ή πράσινο και κόκκινο ανάλογα με την αγορά
-  const moves = Object.values(tickers).map((t) => Math.sign(t.change)).reduce((sum, v) => sum + v, 0)
-  const accent = onCoin ? coinAccent(symbol, theme) : onCompare || !moves ? '#338ced' : moves > 0 ? '#12a150' : '#e5484d'
-  useEffect(() => { document.documentElement.style.setProperty('--accent', accent) }, [accent])
-
   const saved = localStorage.getItem('symbol')
   const lastCoin = symbol ?? (symbols.includes(saved) ? saved : symbols[0])
+  const dcaCoin = symbols.includes(page.split('/')[1]) ? page.split('/')[1] : lastCoin
+
+  // Το φως του φόντου: χρώμα του νομίσματος, ή πράσινο και κόκκινο ανάλογα με την αγορά
+  const moves = Object.values(tickers).map((t) => Math.sign(t.change)).reduce((sum, v) => sum + v, 0)
+  const accent = onCoin || (onDca && dcaCoin) ? coinAccent(symbol ?? dcaCoin, theme) : onCompare || !moves ? '#338ced' : moves > 0 ? '#12a150' : '#e5484d'
+  useEffect(() => { document.documentElement.style.setProperty('--accent', accent) }, [accent])
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark'
@@ -120,9 +123,10 @@ export default function App() {
           </h1>
           {lastCoin && (
             <nav aria-label="Σελίδες" className="order-last flex w-full gap-1 rounded-2xl bg-fill p-1 sm:order-none sm:w-auto">
-              <NavLink href="#/" active={!onCoin && !onCompare}>Αγορά</NavLink>
+              <NavLink href="#/" active={!onCoin && !onCompare && !onDca}>Αγορά</NavLink>
               <NavLink href={`#/${lastCoin}`} active={onCoin}>Νομίσματα</NavLink>
               <NavLink href="#/compare" active={onCompare}>Σύγκριση</NavLink>
+              <NavLink href="#/dca" active={onDca}>DCA</NavLink>
             </nav>
           )}
         </div>
@@ -149,7 +153,10 @@ export default function App() {
       </header>
       <CommandPalette symbols={symbols} tickers={tickers} open={searching} onClose={() => setSearching(false)} />
       {!symbols.length && <p className="text-sm text-muted">Σύνδεση με την υπηρεσία…</p>}
-      {symbols.length > 0 && !onCoin && !onCompare && <Market symbols={symbols} tickers={tickers} />}
+      {symbols.length > 0 && !onCoin && !onCompare && !onDca && <Market symbols={symbols} tickers={tickers} />}
+      {onDca && dcaCoin && (
+        <Dca symbols={symbols} symbol={dcaCoin} live={tickers[dcaCoin]} theme={theme} onSelect={(s) => window.location.replace(`#/dca/${s}`)} />
+      )}
       {symbols.length > 0 && onCompare && (
         <Compare symbols={symbols} selected={compared} tickers={tickers} theme={theme}
           onChange={(next) => window.location.replace(`#/compare/${next.join(',')}`)} />

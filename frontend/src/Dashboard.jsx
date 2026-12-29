@@ -88,6 +88,7 @@ export default function Dashboard({ symbol, live, theme }) {
             <h2 className="min-w-0"><span className="block truncate text-2xl leading-tight font-semibold">{coinName(symbol)}</span> <span className="text-sm text-muted">{ticker(symbol)} / USDT</span></h2>
             <a href={`#/compare/${symbol},${symbol === 'BTCUSDT' ? 'ETHUSDT' : 'BTCUSDT'}`}
               className="ml-auto inline-flex h-10 shrink-0 items-center rounded-xl bg-fill px-4 text-sm font-medium transition-colors hover:bg-fill-strong @4xl:ml-4">Σύγκριση</a>
+            <a href={`#/dca/${symbol}`} className="-ml-2 inline-flex h-10 shrink-0 items-center rounded-xl bg-fill px-4 text-sm font-medium transition-colors hover:bg-fill-strong">DCA</a>
           </div>
           <p className="mt-5 flex flex-wrap items-end gap-x-5 gap-y-2">
             <span className="text-5xl font-semibold tracking-[-0.045em] sm:text-7xl 2xl:text-8xl"><RollingNumber text={formatUsd(price, digits)} /></span>
