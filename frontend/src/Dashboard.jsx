@@ -4,6 +4,7 @@ import Change from './Change.jsx'
 import CoinLogo from './CoinLogo.jsx'
 import { coinAccent, coinName, ticker } from './coins.js'
 import FavoriteButton from './FavoriteButton.jsx'
+import Converter from './Converter.jsx'
 import { useCurrency } from './currency.js'
 import ForecastPanel from './ForecastPanel.jsx'
 import { digitsFor, formatDate, formatDateTime, formatPrice, formatCash, formatVolume } from './format.js'
@@ -50,7 +51,8 @@ function DayRange({ live, digits }) {
   )
 }
 
-export default function Dashboard({ symbol, live, theme }) {
+export default function Dashboard({ symbol, symbols, tickers, euro, theme }) {
+  const live = tickers[symbol]
   const [range, setRange] = useState('DAY')
   const [type, setType] = useState('line')
   const [indicators, setIndicators] = useState(savedIndicators)
@@ -164,7 +166,10 @@ export default function Dashboard({ symbol, live, theme }) {
         </div>
       </section>
 
-      <VolatilityPanel key={currency} symbol={symbol} price={price} digits={digits} shown={band !== null} onToggle={setBand} />
+      <div className="min-w-0 space-y-5">
+        <VolatilityPanel key={currency} symbol={symbol} price={price} digits={digits} shown={band !== null} onToggle={setBand} />
+        <Converter symbol={symbol} symbols={symbols} tickers={tickers} euro={euro} />
+      </div>
       </div>
 
       <VolatilityCheck key={`check ${currency}`} symbol={symbol} digits={digits} theme={theme} accent={coinAccent(symbol, theme)} />

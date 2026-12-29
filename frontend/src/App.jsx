@@ -191,7 +191,7 @@ export default function App() {
       {onCoin && (
         <div className="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
           <CoinList symbols={favoritesFirst} tickers={tickers} selected={symbol} onSelect={(s) => { window.location.hash = `/${s}` }} />
-          <Dashboard key={symbol} symbol={symbol} live={tickers[symbol]} theme={theme} />
+          <Dashboard key={symbol} symbol={symbol} symbols={favoritesFirst} tickers={tickers} euro={euro} theme={theme} />
         </div>
       )}
     </div>

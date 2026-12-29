@@ -45,3 +45,12 @@ export const formatDate = (s) => date.format(s * 1000)
 export const formatTime = (s) => time.format(s * 1000)
 export const formatDay = (s) => day.format(s * 1000)
 export const formatMonth = (s) => month.format(s * 1000)
+
+// Ποσό όπως γράφεται στα ελληνικά (1.500,25), αλλά δεκτό και το 0.5. Επιστρέφει NaN αν δεν είναι αριθμός.
+export function parseAmount(text) {
+  let clean = String(text).replace(/\s/g, '')
+  const thousands = /^[1-9]\d{0,2}(\.\d{3})+(,\d*)?$/.test(clean)
+  if (thousands) clean = clean.replaceAll('.', '')
+  clean = clean.replace(',', '.')
+  return /^(\d+\.?\d*|\.\d+)$/.test(clean) ? Number(clean) : NaN
+}

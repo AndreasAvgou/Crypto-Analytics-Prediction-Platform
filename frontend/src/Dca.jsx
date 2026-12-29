@@ -7,7 +7,7 @@ import { coinAccent, coinName, ticker } from './coins.js'
 import { currencySymbol, useCurrency } from './currency.js'
 import { dailyVolatility, forecastDca, FREQUENCIES, HORIZONS } from './dca.js'
 import DcaChart from './DcaChart.jsx'
-import { formatMoney, formatPercent, formatRounded, formatCash } from './format.js'
+import { formatMoney, formatPercent, formatRounded, formatCash, parseAmount } from './format.js'
 import Segmented from './Segmented.jsx'
 
 const DEFAULTS = { amount: '50', frequency: 'month', months: 12, fee: '0,1' }
@@ -116,10 +116,8 @@ export default function Dca({ symbols, symbol, live, theme, onSelect }) {
     setSettings(all)
   }
 
-  // Δεκτό και το κόμμα ως υποδιαστολή
-  const number = (text) => Number(String(text).replace(',', '.'))
-  const amount = number(settings.amount)
-  const fee = number(settings.fee || 0) / 100
+  const amount = parseAmount(settings.amount)
+  const fee = parseAmount(settings.fee || 0) / 100
   const horizon = HORIZONS.find((h) => h.months === settings.months) ?? HORIZONS[1]
   const problem = !(amount > 0 && Number.isFinite(amount)) ? 'Γράψε ένα ποσό μεγαλύτερο από το μηδέν.'
     : !(fee >= 0 && fee < 1) ? 'Η προμήθεια πρέπει να είναι από 0 έως 99%.'
