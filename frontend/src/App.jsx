@@ -11,7 +11,7 @@ import Market from './Market.jsx'
 import { useLivePrices } from './useLivePrices.js'
 
 // Η σελίδα είναι στη διεύθυνση, ώστε να δουλεύει το «πίσω»: #/ για την αγορά, #/BTCUSDT για ένα νόμισμα,
-// #/compare/BTCUSDT,ETHUSDT για σύγκριση, #/dca/BTCUSDT για υπολογισμό DCA
+// #/compare/BTCUSDT,ETHUSDT για σύγκριση, #/dca/BTCUSDT για πρόβλεψη DCA
 const readPage = () => window.location.hash.replace(/^#\/?/, '')
 
 // Τα νομίσματα της σύγκρισης: από τη διεύθυνση, αλλιώς τα τελευταία που διάλεξες, αλλιώς τα τρία πρώτα

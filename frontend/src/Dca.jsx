@@ -1,23 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import { fetchHistory } from './api.js'
+import { fetchCandles } from './api.js'
 import Change from './Change.jsx'
 import CoinLogo from './CoinLogo.jsx'
 import { coinAccent, coinName, ticker } from './coins.js'
-import { FREQUENCIES, simulateDca } from './dca.js'
+import { dailyVolatility, forecastDca, FREQUENCIES, HORIZONS } from './dca.js'
 import DcaChart from './DcaChart.jsx'
-import { formatDate, formatMoney, formatPercent, formatPrice, formatUsd } from './format.js'
-import RollingNumber from './RollingNumber.jsx'
+import { formatMoney, formatPercent, formatRounded, formatUsd } from './format.js'
 import Segmented from './Segmented.jsx'
 
-const YEARS = [1, 2, 3, 5]
-const DEFAULTS = { amount: '50', frequency: 'month', years: 3, date: '', fee: '0,1' }
-
-const isoDate = (seconds) => new Date(seconds * 1000).toISOString().slice(0, 10)
-
-function yearsAgo(years) {
-  const date = new Date()
-  return Date.UTC(date.getFullYear() - years, date.getMonth(), date.getDate()) / 1000
-}
+const DEFAULTS = { amount: '50', frequency: 'month', months: 12, fee: '0,1' }
+const MIN_DAYS = 30
+const YEAR_DAYS = 365
+const SCENARIOS = [2, 1.5, 1, 0.75, 0.5] // Τελική τιμή ως προς τη σημερινή
 
 function savedSettings() {
   try {
@@ -38,72 +32,77 @@ function Stat({ label, children, note }) {
     <div className="panel p-4 sm:p-5">
       <dt className="text-sm text-muted">{label}</dt>
       <dd className="mt-1 text-2xl font-semibold tabular-nums">{children}</dd>
-      {note && <dd className="mt-1 text-sm text-muted">{note}</dd>}
+      <dd className="mt-1 text-sm text-muted">{note}</dd>
     </div>
   )
 }
 
-function Results({ result, symbol, price, theme }) {
-  const value = result.coins * price
-  const gain = value - result.invested
-  const lump = result.lumpCoins * price
-  const change = value / result.invested - 1
+function Results({ forecast, horizon, amount, symbol, price, theme }) {
+  const money = (units) => formatRounded(units * amount)
+  const { final, lump, invested } = forecast
+  const points = useMemo(
+    () => forecast.points.map((p) => ({ time: p.time, invested: p.invested * amount, low: p.low * amount, mid: p.mid * amount, high: p.high * amount })),
+    [forecast, amount],
+  )
   return (
     <>
       <section className="px-1">
-        <p className="text-muted">Σήμερα θα είχες</p>
-        <p className="flex flex-wrap items-end gap-x-5 gap-y-2">
-          <span className="text-5xl font-semibold tracking-[-0.045em] sm:text-7xl"><RollingNumber text={formatUsd(value, 2)} /></span>
-          <span className="mb-2 rounded-xl bg-fill px-3 py-1.5 text-lg font-semibold"><Change value={change} /></span>
+        <p className="text-muted">Σε {horizon.label}, 8 στις 10 φορές θα έχεις από</p>
+        <p className="text-4xl leading-tight font-semibold tracking-[-0.035em] tabular-nums sm:text-6xl">
+          <span className="whitespace-nowrap">{money(final.low)}</span> <span className="text-2xl font-normal tracking-normal text-muted sm:text-3xl">έως</span> <span className="whitespace-nowrap">{money(final.high)}</span>
         </p>
         <p className="mt-2 text-lg">
-          Έβαλες <span className="font-semibold tabular-nums">{formatMoney(result.invested)}</span> σε {result.purchases.length} {result.purchases.length === 1 ? 'αγορά' : 'αγορές'}
-          {' '}και {gain >= 0 ? 'κέρδισες' : 'έχασες'} <span className="font-semibold tabular-nums">{formatUsd(Math.abs(gain), 2)}</span>.
+          Θα έχεις βάλει <span className="font-semibold tabular-nums">{formatMoney(invested * amount)}</span> σε {invested} αγορές.
         </p>
       </section>
-      <section className="panel p-4 sm:p-5"><DcaChart result={result} price={price} theme={theme} accent={coinAccent(symbol, theme)} /></section>
+      <section className="panel p-4 sm:p-5"><DcaChart points={points} theme={theme} accent={coinAccent(symbol, theme)} /></section>
       <dl className="grid gap-5 sm:grid-cols-2 @4xl:grid-cols-3">
-        <Stat label="Μέση τιμή αγοράς" note={`Τώρα έχει ${formatUsd(price)}. Κάτω από τη μέση τιμή είσαι σε ζημιά.`}>{formatUsd(result.averagePrice)}</Stat>
-        <Stat label="Νομίσματα που μάζεψες" note={`Στην πρώτη αγορά η τιμή ήταν ${formatUsd(result.purchases[0].price)}.`}>{formatPrice(result.coins, result.coins >= 1000 ? 0 : result.coins >= 1 ? 4 : 6)} {ticker(symbol)}</Stat>
-        <Stat label="Αν τα έβαζες όλα μαζί στην αρχή" note={Math.abs(lump - value) < 0.01 ? 'Ίδιο αποτέλεσμα.' : `${formatMoney(Math.abs(lump - value))} ${lump > value ? 'περισσότερα' : 'λιγότερα'} από το DCA, αλλά έπρεπε να έχεις όλο το ποσό από την πρώτη μέρα.`}>{formatUsd(lump, 2)}</Stat>
-        <Stat label="Χειρότερη στιγμή" note={result.worst.change < 0 ? `Στις ${formatDate(result.worst.time)} ήσουν ${formatMoney(-result.worst.loss)} κάτω.` : 'Δεν βρέθηκες ποτέ σε ζημιά.'}><Change value={result.worst.change} /></Stat>
-        <Stat label="Ημέρες σε ζημιά" note="Πόσο συχνά άξιζαν λιγότερα από όσα είχες βάλει.">{formatPercent(result.lossShare)}</Stat>
+        <Stat label="Μεσαία περίπτωση" note="Τις μισές φορές θα έχεις περισσότερα και τις άλλες μισές λιγότερα.">{money(final.mid)}</Stat>
+        <Stat label="Αν πάει άσχημα" note="1 στις 10 φορές η ζημιά θα είναι μεγαλύτερη από αυτήν."><Change value={final.low / invested - 1} /> <span className="text-base font-normal text-muted">{money(final.low - invested)}</span></Stat>
+        <Stat label="Αν πάει καλά" note="1 στις 10 φορές το κέρδος θα είναι μεγαλύτερο από αυτό."><Change value={final.high / invested - 1} /> <span className="text-base font-normal text-muted">+{money(final.high - invested)}</span></Stat>
+        <Stat label="Πιθανότητα κέρδους" note={`Σχεδόν κορώνα ή γράμματα. Σε παλιές περιόδους με ίδια διάρκεια, κέρδος βγήκε στο ${formatPercent(horizon.profit)}.`}>περίπου {Math.round(forecast.profit * 100)}%</Stat>
+        <Stat label="Αν τα βάλεις όλα μαζί σήμερα" note="Τα ίδια χρήματα, 8 στις 10 φορές. Μεγαλύτερο ρίσκο και προς τις δύο πλευρές.">{money(lump.low)} έως {money(lump.high)}</Stat>
+        <Stat label="DCA ή όλα μαζί;" note="Τόσο συχνά το DCA θα σου αφήσει περισσότερα από το να τα βάλεις όλα σήμερα.">{Math.round(forecast.beatsLump * 100)}%</Stat>
       </dl>
-      <details className="panel p-4 text-sm sm:p-5">
-        <summary className="cursor-pointer font-medium">Όλες οι αγορές ({result.purchases.length})</summary>
-        <div className="mt-3 max-h-96 overflow-auto">
-          <table className="w-full text-right tabular-nums">
-            <thead className="sticky top-0 bg-surface text-muted">
-              <tr><th className="py-2 text-left font-normal">Ημερομηνία</th>{['Τιμή', 'Αγόρασες', 'Σύνολο που έβαλες', 'Άξιζαν τότε'].map((h) => <th key={h} className="pl-4 font-normal">{h}</th>)}</tr>
+      <section className="panel p-4 sm:p-5">
+        <h3 className="text-xl font-bold">Κι αν η τιμή φτάσει εκεί που πιστεύεις;</h3>
+        <p className="mt-1 text-sm text-muted">Πόσα θα έχεις σε {horizon.label}, αν η τιμή πάει εκεί σταδιακά.</p>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-right text-sm tabular-nums sm:text-base">
+            <thead className="text-sm text-muted">
+              <tr><th className="py-2 text-left font-normal">Τιμή {ticker(symbol)}</th>{['Μεταβολή', 'Θα έχεις', 'Κέρδος'].map((h) => <th key={h} className="pl-2 font-normal whitespace-nowrap sm:pl-3">{h}</th>)}</tr>
             </thead>
             <tbody>
-              {result.purchases.toReversed().map((p) => (
-                <tr key={p.invested} className="border-t border-line">
-                  <td className="py-2 text-left whitespace-nowrap">{formatDate(p.time)}</td>
-                  <td className="pl-4 whitespace-nowrap">{formatUsd(p.price)}</td>
-                  <td className="pl-4 whitespace-nowrap">{formatPrice(p.bought, p.bought >= 1000 ? 0 : p.bought >= 1 ? 4 : 6)}</td>
-                  <td className="pl-4 whitespace-nowrap">{formatMoney(p.invested)}</td>
-                  <td className="pl-4 whitespace-nowrap">{formatMoney(p.coins * p.price)}</td>
-                </tr>
-              ))}
+              {SCENARIOS.map((ratio) => {
+                const value = forecast.valueAt(ratio)
+                return (
+                  <tr key={ratio} className="border-t border-line">
+                    <td className="py-2.5 text-left whitespace-nowrap">{formatUsd(price * ratio)}</td>
+                    <td className="pl-2 sm:pl-3 whitespace-nowrap text-muted">{ratio === 1 ? 'ίδια' : `${ratio > 1 ? '+' : '-'}${Math.abs(ratio - 1) * 100}%`}</td>
+                    <td className="pl-2 sm:pl-3 font-semibold whitespace-nowrap">{money(value)}</td>
+                    <td className="pl-2 sm:pl-3 whitespace-nowrap"><Change value={value / invested - 1} /></td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
-      </details>
+      </section>
     </>
   )
 }
 
 export default function Dca({ symbols, symbol, live, theme, onSelect }) {
   const [settings, setSettings] = useState(savedSettings)
-  const [{ history, failed }, setData] = useState({})
+  const [{ closes, failed }, setData] = useState({})
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let stopped = false
     setData({})
-    fetchHistory(symbol)
-      .then((rows) => { if (!stopped) setData({ history: rows }) })
+    fetchCandles(symbol, 'YEAR', 1)
+      // Χωρίς τη σημερινή μέρα, που δεν έχει κλείσει
+      .then((rows) => { if (!stopped) setData({ closes: rows.slice(0, -1).map((c) => c.close) }) })
       .catch(() => { if (!stopped) setData({ failed: true }) })
     return () => { stopped = true }
   }, [symbol, attempt])
@@ -118,25 +117,24 @@ export default function Dca({ symbols, symbol, live, theme, onSelect }) {
   const number = (text) => Number(String(text).replace(',', '.'))
   const amount = number(settings.amount)
   const fee = number(settings.fee || 0) / 100
-  const picked = settings.date ? Date.parse(settings.date) / 1000 : settings.years ? yearsAgo(settings.years) : 0
-  const listed = history?.[0]?.time
-  const start = listed === undefined ? picked : Math.max(picked, listed)
-  const problem = !(amount > 0) ? 'Γράψε ένα ποσό μεγαλύτερο από το μηδέν.'
+  const horizon = HORIZONS.find((h) => h.months === settings.months) ?? HORIZONS[1]
+  const problem = !(amount > 0 && Number.isFinite(amount)) ? 'Γράψε ένα ποσό μεγαλύτερο από το μηδέν.'
     : !(fee >= 0 && fee < 1) ? 'Η προμήθεια πρέπει να είναι από 0 έως 99%.'
-      : !Number.isFinite(picked) ? 'Διάλεξε ημερομηνία έναρξης.' : null
+      : closes && closes.length < MIN_DAYS ? `Χρειάζονται τουλάχιστον ${MIN_DAYS} ημέρες ιστορικού.` : null
 
-  const result = useMemo(
-    () => (history?.length && !problem ? simulateDca(history, { amount, frequency: settings.frequency, start, fee }) : null),
-    [history, problem, amount, settings.frequency, start, fee],
+  const now = new Date()
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 1000
+  const forecast = useMemo(
+    () => (closes && !problem ? forecastDca({ volatility: dailyVolatility(closes), frequency: settings.frequency, months: horizon.months, start: today, fee }) : null),
+    [closes, problem, settings.frequency, horizon, today, fee],
   )
-  const price = live?.price ?? history?.at(-1)?.close
 
   return (
     <main className="rise grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] 2xl:grid-cols-[23rem_minmax(0,1fr)]">
       <section className="panel space-y-5 p-5 lg:sticky lg:top-5">
         <div className="flex items-center gap-3">
           <CoinLogo symbol={symbol} size={48} className="hero-logo" />
-          <div><h2 className="text-2xl leading-tight font-semibold">Υπολογισμός DCA</h2><p className="text-sm text-muted">Σταθερό ποσό, σε τακτά διαστήματα</p></div>
+          <div><h2 className="text-2xl leading-tight font-semibold">Πρόβλεψη DCA</h2><p className="text-sm text-muted">Σταθερό ποσό, σε τακτά διαστήματα, από σήμερα</p></div>
         </div>
         <Field label="Νόμισμα">
           <select value={symbol} onChange={(e) => onSelect(e.target.value)} className={`${INPUT} cursor-pointer`}>
@@ -152,17 +150,14 @@ export default function Dca({ symbols, symbol, live, theme, onSelect }) {
           </select>
         </Field>
         <div className="text-sm">
-          <p className="mb-1.5 text-muted">Ξεκινώντας πριν από</p>
-          <Segmented label="Έναρξη" value={settings.date ? null : settings.years} onChange={(years) => change({ years, date: '' })}
-            options={[...YEARS.map((y) => [y, `${y}Ε`, y === 1 ? '1 έτος' : `${y} έτη`]), [0, 'Όλο', 'Από την πρώτη μέρα στη Binance']]} />
-          <input type="date" aria-label="Ημερομηνία έναρξης" value={settings.date || (history ? isoDate(start) : '')} min={listed && isoDate(listed)} max={isoDate(Date.now() / 1000)}
-            onChange={(e) => change({ date: e.target.value })} className={`${INPUT} mt-2`} />
+          <p className="mb-1.5 text-muted">Για πόσο καιρό</p>
+          <Segmented label="Διάρκεια" value={horizon.months} onChange={(months) => change({ months })} options={HORIZONS.map((h) => [h.months, h.short, h.label])} />
         </div>
         <Field label="Προμήθεια αγοράς (%)">
           <input type="text" inputMode="decimal" value={settings.fee} onChange={(e) => change({ fee: e.target.value })} className={INPUT} />
         </Field>
-        {listed !== undefined && picked < listed && picked > 0 && (
-          <p className="text-sm text-muted">Το {coinName(symbol)} υπάρχει στη Binance από {formatDate(listed)}, οπότε ο υπολογισμός ξεκινά από τότε.</p>
+        {closes && closes.length < YEAR_DAYS && (
+          <p className="text-sm text-muted">Το {coinName(symbol)} έχει μόνο {closes.length} ημέρες ιστορικού, οπότε τα όρια είναι λιγότερο σίγουρα.</p>
         )}
       </section>
 
@@ -170,16 +165,16 @@ export default function Dca({ symbols, symbol, live, theme, onSelect }) {
         {problem ? <p className="panel p-6">{problem}</p>
           : failed ? (
             <div className="panel flex flex-wrap items-center gap-4 p-6">
-              <p>Δεν φορτώθηκε το ιστορικό τιμών.</p>
+              <p>Δεν φορτώθηκαν οι τιμές.</p>
               <button type="button" onClick={() => setAttempt((n) => n + 1)} className="h-10 cursor-pointer rounded-xl bg-fill px-4 text-sm hover:bg-fill-strong">Δοκίμασε ξανά</button>
             </div>
           )
-            : !history ? <><div className="skeleton h-32" /><div className="skeleton h-[28rem]"><span className="sr-only">Φόρτωση…</span></div></>
-              : result ? <Results result={result} symbol={symbol} price={price} theme={theme} />
-                : <p className="panel p-6">Δεν υπάρχουν τιμές από αυτή την ημερομηνία. Διάλεξε παλαιότερη.</p>}
+            : !forecast ? <><div className="skeleton h-32" /><div className="skeleton h-[28rem]"><span className="sr-only">Φόρτωση…</span></div></>
+              : <Results forecast={forecast} horizon={horizon} amount={amount} symbol={symbol} price={live?.price ?? closes.at(-1)} theme={theme} />}
         <p className="px-1 text-sm text-muted">
-          Κάθε αγορά υπολογίζεται στην τιμή κλεισίματος της ημέρας, χωρίς φόρους. Δείχνει τι έγινε, όχι τι θα γίνει. Και κάτι που ξεγελά:
-          τα νομίσματα της λίστας είναι όσα ξεχωρίζουν σήμερα, οπότε τα αποτελέσματα βγαίνουν καλύτερα απ’ ό,τι αν διάλεγες τότε.
+          Τα όρια βγαίνουν από το πόσο έντονα κινήθηκε το νόμισμα τον τελευταίο χρόνο. Δεν προβλέπουν αν θα ανέβει ή θα πέσει, γιατί αυτό κανένα
+          μοντέλο που δοκιμάσαμε δεν το βρίσκει. Στη δοκιμή σε παλιές τιμές, η αξία μετά από {horizon.label} έπεσε μέσα στα όρια
+          στο {formatPercent(horizon.coverage)} των περιπτώσεων, αλλά πολύ πιο σπάνια όταν ακολούθησε μεγάλη άνοδος, όπως το 2020-21. Οι φόροι δεν υπολογίζονται.
         </p>
       </div>
     </main>
