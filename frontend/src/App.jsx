@@ -176,7 +176,7 @@ export default function App() {
       </header>
       <CommandPalette symbols={favoritesFirst} tickers={tickers} open={searching} onClose={() => setSearching(false)} />
       {!symbols.length && <p className="text-sm text-muted">Σύνδεση με την υπηρεσία…</p>}
-      {symbols.length > 0 && onMarket && <Market symbols={symbols} tickers={tickers} rate={rate} />}
+      {symbols.length > 0 && onMarket && <Market symbols={symbols} tickers={tickers} rate={rate} theme={theme} />}
       {symbols.length > 0 && onVolatility && <VolatilityRanking symbols={symbols} tickers={tickers} />}
       {onDca && dcaCoin && (
         <Dca symbols={favoritesFirst} symbol={dcaCoin} live={tickers[dcaCoin]} theme={theme} onSelect={(s) => window.location.replace(`#/dca/${s}`)} />

@@ -1,3 +1,4 @@
+import { newsNames } from './coins.js'
 import { getCurrency } from './currency.js'
 
 async function getJson(url) {
@@ -10,6 +11,8 @@ async function getJson(url) {
 }
 
 export const fetchSymbols = () => getJson('/api/v1/market/symbols')
+export const fetchSentiment = () => getJson('/api/v1/insight/sentiment')
+export const fetchNews = (symbol) => getJson(symbol ? `/api/v1/insight/news/${symbol}?${new URLSearchParams(newsNames(symbol).map((n) => ['names', n]))}` : '/api/v1/insight/news')
 
 const getCandles = (symbol, range, warmup) => getJson(`/api/v1/market/candles/${symbol}?range=${range}&warmup=${warmup}`)
 

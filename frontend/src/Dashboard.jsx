@@ -9,6 +9,7 @@ import { useCurrency } from './currency.js'
 import ForecastPanel from './ForecastPanel.jsx'
 import { digitsFor, formatDate, formatDateTime, formatPrice, formatCash, formatVolume } from './format.js'
 import { INDICATORS, WARMUP } from './indicators.js'
+import News from './News.jsx'
 import PriceChart from './PriceChart.jsx'
 import { inRange, RANGES } from './ranges.js'
 import RollingNumber from './RollingNumber.jsx'
@@ -175,6 +176,8 @@ export default function Dashboard({ symbol, symbols, tickers, euro, theme }) {
       <VolatilityCheck key={`check ${currency}`} symbol={symbol} digits={digits} theme={theme} accent={coinAccent(symbol, theme)} />
 
       <ForecastPanel key={currency} symbol={symbol} price={price} digits={digits} selected={forecast} onSelect={setForecast} />
+
+      <News symbol={symbol} />
     </main>
   )
 }
