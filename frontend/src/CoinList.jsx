@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import Change from './Change.jsx'
 import CoinLogo from './CoinLogo.jsx'
 import { coinName, ticker } from './coins.js'
+import { Star } from './FavoriteButton.jsx'
+import { useFavorites } from './favorites.js'
 import { formatUsd } from './format.js'
 
 export default function CoinList({ symbols, tickers, selected, onSelect }) {
   const [query, setQuery] = useState('')
   const activeButton = useRef(null)
+  const favorites = useFavorites()
 
   // Φέρνει το επιλεγμένο νόμισμα στη μέση της λίστας, χωρίς να μετακινεί τη σελίδα
   useEffect(() => {
@@ -16,7 +19,7 @@ export default function CoinList({ symbols, tickers, selected, onSelect }) {
       left: button.offsetLeft - (list.clientWidth - button.offsetWidth) / 2,
       top: button.offsetTop - (list.clientHeight - button.offsetHeight) / 2,
     })
-  }, [selected])
+  }, [selected, symbols])
 
   const term = query.trim().toLowerCase()
   const visible = symbols.filter((s) => `${coinName(s)} ${ticker(s)}`.toLowerCase().includes(term))
@@ -36,7 +39,7 @@ export default function CoinList({ symbols, tickers, selected, onSelect }) {
             <CoinLogo symbol={s} size={34} />
             <span className="min-w-0">
               <span className="block truncate text-sm font-semibold">{coinName(s)}</span>
-              <span className="block text-xs text-muted">{ticker(s)}</span>
+              <span className="flex items-center gap-1 text-xs text-muted">{ticker(s)}{favorites.includes(s) && <><Star /><span className="sr-only">αγαπημένο</span></>}</span>
             </span>
             <span className="text-right text-sm tabular-nums">
               <span className="block font-semibold">{formatUsd(live?.price)}</span>

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import Change from './Change.jsx'
 import { coinName, ticker } from './coins.js'
 import CoinLogo from './CoinLogo.jsx'
+import CoinOptions from './CoinOptions.jsx'
 import CompareChart from './CompareChart.jsx'
 import { formatDate, formatUsd } from './format.js'
 import { inRange, RANGES, withPrice } from './ranges.js'
@@ -58,7 +59,7 @@ export default function Compare({ symbols, selected, tickers, theme, onChange })
             onChange={(e) => onChange([...selected, e.target.value])}
             className="h-10 cursor-pointer rounded-xl bg-fill px-3 text-sm disabled:cursor-default disabled:text-muted">
             <option value="" disabled>{selected.length >= MAX_COINS ? `Έως ${MAX_COINS} νομίσματα` : 'Προσθήκη νομίσματος…'}</option>
-            {symbols.filter((s) => !selected.includes(s)).map((s) => <option key={s} value={s}>{coinName(s)} ({ticker(s)})</option>)}
+            <CoinOptions symbols={symbols.filter((s) => !selected.includes(s))} />
           </select>
         </div>
         {lines.length

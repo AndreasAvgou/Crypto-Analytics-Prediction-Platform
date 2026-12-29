@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import Change from './Change.jsx'
 import CoinLogo from './CoinLogo.jsx'
 import { coinName, ticker } from './coins.js'
+import { Star } from './FavoriteButton.jsx'
+import { useFavorites } from './favorites.js'
 import { formatUsd } from './format.js'
 
 const PAGES = [{ href: '#/', label: 'Αγορά' }, { href: '#/compare', label: 'Σύγκριση' }, { href: '#/volatility', label: 'Κατάταξη διακύμανσης' }, { href: '#/dca', label: 'Πρόβλεψη DCA' }]
@@ -11,6 +13,7 @@ const plain = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '
 export default function CommandPalette({ symbols, tickers, open, onClose }) {
   const dialog = useRef(null)
   const list = useRef(null)
+  const favorites = useFavorites()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
 
@@ -53,7 +56,7 @@ export default function CommandPalette({ symbols, tickers, open, onClose }) {
               {item.symbol
                 ? <CoinLogo symbol={item.symbol} size={32} />
                 : <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-fill">→</span>}
-              <span className="min-w-0 grow truncate font-medium">{item.label} {item.symbol && <span className="text-sm text-muted">{ticker(item.symbol)}</span>}</span>
+              <span className="min-w-0 grow truncate font-medium">{item.label} {item.symbol && <span className="text-sm text-muted">{ticker(item.symbol)}</span>} {favorites.includes(item.symbol) && <Star className="-mt-0.5 size-3.5" />}</span>
               {item.symbol && (
                 <span className="text-right text-sm tabular-nums">
                   <span className="block font-semibold">{formatUsd(tickers[item.symbol]?.price)}</span>

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { fetchAllVolatility } from './api.js'
 import CoinLogo from './CoinLogo.jsx'
 import { coinName, ticker } from './coins.js'
+import FavoriteButton from './FavoriteButton.jsx'
+import { useFavorites } from './favorites.js'
 import { formatDateTime, formatPercent, formatPrice, formatUsd } from './format.js'
 import Segmented from './Segmented.jsx'
 import { LevelBars, LEVELS, levelStep } from './VolatilityPanel.jsx'
@@ -47,6 +49,7 @@ function RangeBar({ forecast, price, scale }) {
 export default function VolatilityRanking({ symbols, tickers }) {
   const [{ forecasts, failed }, setState] = useState({})
   const [order, setOrder] = useState('wild')
+  const favorites = useFavorites()
 
   useEffect(() => {
     let stopped = false
@@ -76,7 +79,10 @@ export default function VolatilityRanking({ symbols, tickers }) {
     )
   }
 
+  // Τα αγαπημένα ανεβαίνουν πάνω, αλλά κρατούν τον αριθμό της πραγματικής τους θέσης
   const rows = forecasts.toSorted(ORDERS.find(([id]) => id === order)[3])
+    .map((f, i) => ({ f, place: i + 1, favorite: favorites.includes(f.symbol) }))
+    .sort((a, b) => b.favorite - a.favorite)
   const scale = Math.max(...forecasts.map(move))
   const missing = symbols.filter((s) => !forecasts.some((f) => f.symbol === s))
 
@@ -92,7 +98,8 @@ export default function VolatilityRanking({ symbols, tickers }) {
           <table className="w-full text-right text-sm tabular-nums">
             <thead className="text-muted">
               <tr>
-                <th className="py-2 pr-3 text-left font-normal"><span className="sr-only">Θέση</span></th>
+                <th><span className="sr-only">Αγαπημένο</span></th>
+                <th className="hidden py-2 pr-3 text-left sm:table-cell font-normal"><span className="sr-only">Θέση</span></th>
                 <th className="py-2 text-left font-normal">Νόμισμα</th>
                 <th className="py-2 pl-2 font-normal sm:pl-4">Κίνηση έως</th>
                 <th className="hidden w-[30%] py-2 pl-6 text-center font-normal md:table-cell">Όρια και τωρινή τιμή</th>
@@ -102,11 +109,12 @@ export default function VolatilityRanking({ symbols, tickers }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((f, i) => {
+              {rows.map(({ f, place, favorite }, i) => {
                 const step = f.level === null ? null : levelStep(f.level)
                 return (
-                  <tr key={f.symbol} className="relative border-t border-line transition-colors hover:bg-fill">
-                    <td className="py-2.5 pr-2 text-left text-muted sm:pr-3">{i + 1}</td>
+                  <tr key={f.symbol} className={`relative transition-colors hover:bg-fill ${!favorite && rows[i - 1]?.favorite ? 'border-t-2 border-star/60' : 'border-t border-line'}`}>
+                    <td className="w-8 sm:w-10"><FavoriteButton symbol={f.symbol} className="size-7 text-muted hover:bg-fill-strong sm:size-8" /></td>
+                    <td className="hidden py-2.5 pr-3 text-left text-muted sm:table-cell">{place}</td>
                     <td className="py-2.5 text-left">
                       <a href={`#/${f.symbol}`} className="inline-flex items-center gap-2 sm:gap-3 after:absolute after:inset-0">
                         <CoinLogo symbol={f.symbol} size={32} />
@@ -130,7 +138,7 @@ export default function VolatilityRanking({ symbols, tickers }) {
         {missing.length > 0 && <p className="mt-3 text-sm text-muted">Δεν υπάρχει ακόμη πρόβλεψη για: {missing.map(coinName).join(', ')}.</p>}
       </section>
       <p className="px-1 text-sm text-muted">
-        Ισχύει έως {formatDateTime(rows[0].end)} και ανανεώνεται κάθε ώρα. Στη δοκιμή, η τιμή έμεινε μέσα στα όρια στο {formatPercent(rows[0].metrics.coverage)} των
+        Ισχύει έως {formatDateTime(forecasts[0].end)} και ανανεώνεται κάθε ώρα. Στη δοκιμή, η τιμή έμεινε μέσα στα όρια στο {formatPercent(forecasts[0].metrics.coverage)} των
         περιπτώσεων. Η στήλη «Από το συνηθισμένο» συγκρίνει κάθε νόμισμα με τον εαυτό του τον τελευταίο χρόνο, γιατί κάποια κινούνται πάντα πιο έντονα.
         Δεν δείχνει αν θα ανέβει ή θα πέσει.
       </p>

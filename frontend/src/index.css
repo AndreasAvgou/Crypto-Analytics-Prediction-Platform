@@ -58,6 +58,7 @@
 :root { transition: --accent 900ms ease; }
 
 @theme inline {
+  --color-star: var(--line-4);
   --color-accent: var(--accent);
   --color-fill: color-mix(in srgb, var(--ink) 7%, transparent);
   --color-fill-strong: color-mix(in srgb, var(--ink) 13%, transparent);
