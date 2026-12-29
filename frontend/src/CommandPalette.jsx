@@ -6,7 +6,7 @@ import { Star } from './FavoriteButton.jsx'
 import { useFavorites } from './favorites.js'
 import { formatCash } from './format.js'
 
-const PAGES = [{ href: '#/', label: 'Αγορά' }, { href: '#/compare', label: 'Σύγκριση' }, { href: '#/volatility', label: 'Κατάταξη διακύμανσης' }, { href: '#/dca', label: 'Πρόβλεψη DCA' }]
+const PAGES = [{ href: '#/', label: 'Αγορά' }, { href: '#/compare', label: 'Σύγκριση' }, { href: '#/together', label: 'Ποια κινούνται μαζί' }, { href: '#/volatility', label: 'Κατάταξη διακύμανσης' }, { href: '#/dca', label: 'Πρόβλεψη DCA' }]
 const plain = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '') // χωρίς τόνους
 
 // Αναζήτηση από παντού: Ctrl+K, βέλη και Enter

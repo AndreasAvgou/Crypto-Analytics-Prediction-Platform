@@ -4,6 +4,7 @@ import { coinName, ticker } from './coins.js'
 import CoinLogo from './CoinLogo.jsx'
 import CoinOptions from './CoinOptions.jsx'
 import CompareChart from './CompareChart.jsx'
+import CompareTabs from './CompareTabs.jsx'
 import { formatDate, formatCash } from './format.js'
 import { inRange, RANGES, withPrice } from './ranges.js'
 import Segmented from './Segmented.jsx'
@@ -48,6 +49,7 @@ export default function Compare({ symbols, selected, tickers, theme, onChange })
 
   return (
     <main className="space-y-5">
+      <CompareTabs active="compare" />
       <section className="panel p-4 sm:p-5">
         <div className="mb-4">
           <h2 className="text-2xl font-bold">Σύγκριση νομισμάτων</h2>
