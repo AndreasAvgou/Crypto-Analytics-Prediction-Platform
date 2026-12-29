@@ -4,9 +4,10 @@ import Change from './Change.jsx'
 import CoinLogo from './CoinLogo.jsx'
 import CoinOptions from './CoinOptions.jsx'
 import { coinAccent, coinName, ticker } from './coins.js'
+import { currencySymbol, useCurrency } from './currency.js'
 import { dailyVolatility, forecastDca, FREQUENCIES, HORIZONS } from './dca.js'
 import DcaChart from './DcaChart.jsx'
-import { formatMoney, formatPercent, formatRounded, formatUsd } from './format.js'
+import { formatMoney, formatPercent, formatRounded, formatCash } from './format.js'
 import Segmented from './Segmented.jsx'
 
 const DEFAULTS = { amount: '50', frequency: 'month', months: 12, fee: '0,1' }
@@ -78,7 +79,7 @@ function Results({ forecast, horizon, amount, symbol, price, theme }) {
                 const value = forecast.valueAt(ratio)
                 return (
                   <tr key={ratio} className="border-t border-line">
-                    <td className="py-2.5 text-left whitespace-nowrap">{formatUsd(price * ratio)}</td>
+                    <td className="py-2.5 text-left whitespace-nowrap">{formatCash(price * ratio)}</td>
                     <td className="pl-2 sm:pl-3 whitespace-nowrap text-muted">{ratio === 1 ? 'ίδια' : `${ratio > 1 ? '+' : '-'}${Math.abs(ratio - 1) * 100}%`}</td>
                     <td className="pl-2 sm:pl-3 font-semibold whitespace-nowrap">{money(value)}</td>
                     <td className="pl-2 sm:pl-3 whitespace-nowrap"><Change value={value / invested - 1} /></td>
@@ -96,6 +97,7 @@ function Results({ forecast, horizon, amount, symbol, price, theme }) {
 export default function Dca({ symbols, symbol, live, theme, onSelect }) {
   const [settings, setSettings] = useState(savedSettings)
   const [{ closes, failed }, setData] = useState({})
+  const currency = useCurrency()
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
@@ -106,7 +108,7 @@ export default function Dca({ symbols, symbol, live, theme, onSelect }) {
       .then((rows) => { if (!stopped) setData({ closes: rows.slice(0, -1).map((c) => c.close) }) })
       .catch(() => { if (!stopped) setData({ failed: true }) })
     return () => { stopped = true }
-  }, [symbol, attempt])
+  }, [symbol, attempt, currency])
 
   function change(next) {
     const all = { ...settings, ...next }
@@ -142,7 +144,7 @@ export default function Dca({ symbols, symbol, live, theme, onSelect }) {
             <CoinOptions symbols={symbols} />
           </select>
         </Field>
-        <Field label="Ποσό κάθε φορά ($)">
+        <Field label={`Ποσό κάθε φορά (${currencySymbol()})`}>
           <input type="text" inputMode="decimal" value={settings.amount} onChange={(e) => change({ amount: e.target.value })} className={INPUT} />
         </Field>
         <Field label="Πόσο συχνά">
@@ -174,7 +176,7 @@ export default function Dca({ symbols, symbol, live, theme, onSelect }) {
               : <Results forecast={forecast} horizon={horizon} amount={amount} symbol={symbol} price={live?.price ?? closes.at(-1)} theme={theme} />}
         <p className="px-1 text-sm text-muted">
           Τα όρια βγαίνουν από το πόσο έντονα κινήθηκε το νόμισμα τον τελευταίο χρόνο. Δεν προβλέπουν αν θα ανέβει ή θα πέσει, γιατί αυτό κανένα
-          μοντέλο που δοκιμάσαμε δεν το βρίσκει. Στη δοκιμή σε παλιές τιμές, η αξία μετά από {horizon.label} έπεσε μέσα στα όρια
+          μοντέλο που δοκιμάσαμε δεν το βρίσκει. Στη δοκιμή σε παλιές τιμές, σε δολάρια, η αξία μετά από {horizon.label} έπεσε μέσα στα όρια
           στο {formatPercent(horizon.coverage)} των περιπτώσεων, αλλά πολύ πιο σπάνια όταν ακολούθησε μεγάλη άνοδος, όπως το 2020-21. Οι φόροι δεν υπολογίζονται.
         </p>
       </div>

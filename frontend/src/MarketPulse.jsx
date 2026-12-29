@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import Change from './Change.jsx'
 import CoinLogo from './CoinLogo.jsx'
 import { coinName } from './coins.js'
-import { formatChange, formatChangeShort, formatUsd } from './format.js'
+import { formatChange, formatChangeShort, formatCash } from './format.js'
 
 const MIN_SCALE = 0.02
 
@@ -25,7 +25,7 @@ export default function MarketPulse({ symbols, snapshot, tickers }) {
     <div onPointerLeave={() => setHovered(null)}>
       <p className="flex h-7 items-center gap-3 text-sm text-muted" aria-hidden="true">
         {hovered && tickers[hovered]
-          ? <><span className="font-semibold text-ink">{coinName(hovered)}</span><span className="text-ink tabular-nums">{formatUsd(tickers[hovered].price)}</span><Change value={tickers[hovered].change} /></>
+          ? <><span className="font-semibold text-ink">{coinName(hovered)}</span><span className="text-ink tabular-nums">{formatCash(tickers[hovered].price)}</span><Change value={tickers[hovered].change} /></>
           : 'Μεταβολή 24ώρου για κάθε νόμισμα'}
       </p>
       <div className="relative my-9 h-52 sm:h-64">

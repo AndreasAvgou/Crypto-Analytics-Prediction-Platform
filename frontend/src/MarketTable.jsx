@@ -4,7 +4,7 @@ import CoinLogo from './CoinLogo.jsx'
 import { coinName, ticker } from './coins.js'
 import FavoriteButton from './FavoriteButton.jsx'
 import { useFavorites } from './favorites.js'
-import { formatCompact, formatUsd } from './format.js'
+import { formatCash, formatVolume } from './format.js'
 import Sparkline from './Sparkline.jsx'
 
 const weekChange = (live, candles) => (live && candles ? live.price / candles[0].open - 1 : undefined)
@@ -71,10 +71,10 @@ export default function MarketTable({ symbols, snapshot, tickers, candles }) {
                       <span><span className="block leading-tight font-semibold">{coinName(s)}</span> <span className="text-xs text-muted">{ticker(s)}</span></span>
                     </a>
                   </td>
-                  <td className="pl-4 font-semibold whitespace-nowrap">{formatUsd(live?.price)}</td>
+                  <td className="pl-4 font-semibold whitespace-nowrap">{formatCash(live?.price)}</td>
                   <td className="pl-4"><Change value={live?.change} /></td>
                   <td className="pl-4"><Change value={weekChange(live, candles[s])} /></td>
-                  <td className="pl-4 whitespace-nowrap">{formatCompact(live?.volume)} $</td>
+                  <td className="pl-4 whitespace-nowrap">{formatVolume(live?.volume)}</td>
                   <td className="hidden pl-6 sm:table-cell"><span className="inline-block align-middle"><Sparkline candles={candles[s]} width={128} height={34} /></span></td>
                 </tr>
               )

@@ -4,7 +4,7 @@ import CoinLogo from './CoinLogo.jsx'
 import { coinName, ticker } from './coins.js'
 import { Star } from './FavoriteButton.jsx'
 import { useFavorites } from './favorites.js'
-import { formatUsd } from './format.js'
+import { formatCash } from './format.js'
 
 export default function CoinList({ symbols, tickers, selected, onSelect }) {
   const [query, setQuery] = useState('')
@@ -42,7 +42,7 @@ export default function CoinList({ symbols, tickers, selected, onSelect }) {
               <span className="flex items-center gap-1 text-xs text-muted">{ticker(s)}{favorites.includes(s) && <><Star /><span className="sr-only">αγαπημένο</span></>}</span>
             </span>
             <span className="text-right text-sm tabular-nums">
-              <span className="block font-semibold">{formatUsd(live?.price)}</span>
+              <span className="block font-semibold">{formatCash(live?.price)}</span>
               <span className="block text-xs"><Change value={live?.change} /></span>
             </span>
           </button>

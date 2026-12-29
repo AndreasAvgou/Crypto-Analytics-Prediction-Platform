@@ -4,7 +4,7 @@ import CoinLogo from './CoinLogo.jsx'
 import { coinName, ticker } from './coins.js'
 import { Star } from './FavoriteButton.jsx'
 import { useFavorites } from './favorites.js'
-import { formatUsd } from './format.js'
+import { formatCash } from './format.js'
 
 const PAGES = [{ href: '#/', label: 'Αγορά' }, { href: '#/compare', label: 'Σύγκριση' }, { href: '#/volatility', label: 'Κατάταξη διακύμανσης' }, { href: '#/dca', label: 'Πρόβλεψη DCA' }]
 const plain = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '') // χωρίς τόνους
@@ -59,7 +59,7 @@ export default function CommandPalette({ symbols, tickers, open, onClose }) {
               <span className="min-w-0 grow truncate font-medium">{item.label} {item.symbol && <span className="text-sm text-muted">{ticker(item.symbol)}</span>} {favorites.includes(item.symbol) && <Star className="-mt-0.5 size-3.5" />}</span>
               {item.symbol && (
                 <span className="text-right text-sm tabular-nums">
-                  <span className="block font-semibold">{formatUsd(tickers[item.symbol]?.price)}</span>
+                  <span className="block font-semibold">{formatCash(tickers[item.symbol]?.price)}</span>
                   <Change value={tickers[item.symbol]?.change} />
                 </span>
               )}

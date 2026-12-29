@@ -4,7 +4,7 @@ import { coinName, ticker } from './coins.js'
 import CoinLogo from './CoinLogo.jsx'
 import CoinOptions from './CoinOptions.jsx'
 import CompareChart from './CompareChart.jsx'
-import { formatDate, formatUsd } from './format.js'
+import { formatDate, formatCash } from './format.js'
 import { inRange, RANGES, withPrice } from './ranges.js'
 import Segmented from './Segmented.jsx'
 import { useCandles } from './useCandles.js'
@@ -88,10 +88,10 @@ export default function Compare({ symbols, selected, tickers, theme, onChange })
                     <span aria-hidden="true" className="mr-2 inline-block h-1 w-4 rounded-full align-middle" style={{ background: `var(--line-${colors[s]})` }} />
                     <a href={`#/${s}`} className="inline-flex items-center gap-2.5 align-middle hover:underline"><CoinLogo symbol={s} size={30} /><span className="font-semibold">{coinName(s)}</span> <span className="text-xs text-muted">{ticker(s)}</span></a>
                   </td>
-                  <td className="pl-4 whitespace-nowrap">{formatUsd(tickers[s]?.price)}</td>
+                  <td className="pl-4 whitespace-nowrap">{formatCash(tickers[s]?.price)}</td>
                   <td className="pl-4"><Change value={line?.points.at(-1).value} /></td>
-                  <td className="pl-4 whitespace-nowrap">{formatUsd(line?.low)}</td>
-                  <td className="pl-4 whitespace-nowrap">{formatUsd(line?.high)}</td>
+                  <td className="pl-4 whitespace-nowrap">{formatCash(line?.low)}</td>
+                  <td className="pl-4 whitespace-nowrap">{formatCash(line?.high)}</td>
                   <td className="pl-4">
                     {selected.length > 1 && (
                       <button type="button" aria-label={`Αφαίρεση ${coinName(s)}`} onClick={() => onChange(selected.filter((x) => x !== s))}

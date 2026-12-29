@@ -1,3 +1,5 @@
+import { currencySymbol } from './currency.js'
+
 const signedPercent = new Intl.NumberFormat('el-GR', {
   style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero',
 })
@@ -27,15 +29,15 @@ export function formatPrice(v, digits) {
   return v.toLocaleString('el-GR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 }
 
-export const formatUsd = (v, digits = digitsFor(v)) => (valid(v) ? `${formatPrice(v, digits)} $` : '–')
-// Ποσά με λεπτά μόνο όπου έχουν σημασία: 1.850 $, αλλά 1.962,50 $
-export const formatMoney = (v) => formatUsd(v, Math.round(v * 100) % 100 === 0 ? 0 : 2)
+export const formatCash = (v, digits = digitsFor(v)) => (valid(v) ? `${formatPrice(v, digits)} ${currencySymbol()}` : '–')
+// Ποσά με λεπτά μόνο όπου έχουν σημασία: 1.850, αλλά 1.962,50
+export const formatMoney = (v) => formatCash(v, Math.round(v * 100) % 100 === 0 ? 0 : 2)
 // Για εκτιμήσεις, όπου τα λεπτά δεν λένε τίποτα
-export const formatRounded = (v) => formatUsd(v, Math.abs(v) < 100 && v !== 0 ? 2 : 0)
+export const formatRounded = (v) => formatCash(v, Math.abs(v) < 100 && v !== 0 ? 2 : 0)
 export const formatChange = (v) => (valid(v) ? signedPercent.format(v) : '–')
 export const formatChangeShort = (v) => (valid(v) ? shortSignedPercent.format(v) : '–')
 export const formatPercent = (v) => (valid(v) ? percent.format(v) : '–')
-export const formatCompact = (v) => (valid(v) ? compact.format(v) : '–')
+export const formatVolume = (v) => (valid(v) ? `${compact.format(v)} ${currencySymbol()}` : '–')
 
 // Οι ώρες του γραφήματος έρχονται σε δευτερόλεπτα UTC και εμφανίζονται σε τοπική ώρα
 export const formatDateTime = (s) => dateTime.format(s * 1000)

@@ -1,7 +1,7 @@
 import { AreaSeries, CandlestickSeries, createChart, HistogramSeries, LineSeries, LineStyle } from 'lightweight-charts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { chartOptions, cssColor } from './chartOptions.js'
-import { formatCompact, formatDate, formatDateTime, formatPrice } from './format.js'
+import { formatVolume, formatDate, formatDateTime, formatPrice } from './format.js'
 import { INDICATORS } from './indicators.js'
 import { withPrice } from './ranges.js'
 
@@ -10,7 +10,7 @@ const PANE_HEIGHT = { volume: 6, rsi: 8 }
 const STEP_NAMES = { 900: '15 λεπτών', 3600: '1 ώρας', 14400: '4 ωρών', 86400: '1 ημέρας' }
 
 const formatIndicator = (id, v, digits) => {
-  if (id === 'volume') return `${formatCompact(v)} $`
+  if (id === 'volume') return formatVolume(v)
   return id === 'rsi' ? formatPrice(v, 1) : formatPrice(v, digits)
 }
 

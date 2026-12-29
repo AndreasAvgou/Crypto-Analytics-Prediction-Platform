@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchForecast } from './api.js'
 import Change from './Change.jsx'
-import { formatPercent, formatUsd } from './format.js'
+import { formatPercent, formatCash } from './format.js'
 
 const ALGORITHMS = [['lstm', 'LSTM'], ['gru', 'GRU'], ['rf', 'Random Forest']]
 
@@ -53,9 +53,9 @@ export default function ForecastPanel({ symbol, price, digits, selected, onSelec
                   <th scope="row" className="pr-4 text-left font-medium whitespace-nowrap">{label}</th>
                   {result?.metrics ? (
                     <>
-                      <td className="px-4 font-semibold whitespace-nowrap">{formatUsd(result.price, digits)}</td>
+                      <td className="px-4 font-semibold whitespace-nowrap">{formatCash(result.price, digits)}</td>
                       <td className="px-4"><Change value={result.price / price - 1} /></td>
-                      <td className="px-4 whitespace-nowrap">{formatUsd(result.metrics.rmse, digits)}</td>
+                      <td className="px-4 whitespace-nowrap">{formatCash(result.metrics.rmse, digits)}</td>
                       <td className="px-4">{formatPercent(result.metrics.direction_accuracy)}</td>
                       <td className="pl-4">
                         <button type="button" aria-pressed={shown}
@@ -73,7 +73,7 @@ export default function ForecastPanel({ symbol, price, digits, selected, onSelec
               <tr className="h-12 border-t border-line text-muted">
                 <th scope="row" className="pr-4 text-left font-normal whitespace-nowrap">Αν πεις «θα μείνει ίδια»</th>
                 <td /><td />
-                <td className="px-4 whitespace-nowrap">{formatUsd(metrics[0].baseline_rmse, digits)}</td>
+                <td className="px-4 whitespace-nowrap">{formatCash(metrics[0].baseline_rmse, digits)}</td>
                 <td /><td />
               </tr>
             )}

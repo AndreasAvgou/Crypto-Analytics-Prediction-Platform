@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchVolatility } from './api.js'
 import { coinName } from './coins.js'
-import { formatChangeShort, formatDateTime, formatPercent, formatUsd } from './format.js'
+import { formatChangeShort, formatDateTime, formatPercent, formatCash } from './format.js'
 
 const REFRESH_MS = 10 * 60 * 1000 // Αλλάζει μία φορά την ώρα, όταν κλείνει νέο ωριαίο κερί
 export const LEVELS = ['Πολύ πιο ήρεμα από το συνηθισμένο', 'Πιο ήρεμα από το συνηθισμένο', 'Όπως συνήθως', 'Πιο έντονα από το συνηθισμένο', 'Πολύ πιο έντονα από το συνηθισμένο']
@@ -71,7 +71,7 @@ export default function VolatilityPanel({ symbol, price, digits, shown, onToggle
                 {[['Κάτω όριο', result.low], ['Πάνω όριο', result.high]].map(([label, value], i) => (
                   <p key={label} className={i ? 'text-right' : ''}>
                     <span className="text-muted">{label}</span>
-                    <span className="block text-xl leading-tight font-semibold whitespace-nowrap @md:text-2xl @2xl:text-3xl">{formatUsd(value, digits)}</span>
+                    <span className="block text-xl leading-tight font-semibold whitespace-nowrap @md:text-2xl @2xl:text-3xl">{formatCash(value, digits)}</span>
                     <span className="text-muted">{formatChangeShort(value / result.price - 1)}</span>
                   </p>
                 ))}

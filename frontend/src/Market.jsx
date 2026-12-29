@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import Change from './Change.jsx'
 import CoinLogo from './CoinLogo.jsx'
 import { coinName } from './coins.js'
+import { useCurrency } from './currency.js'
 import { Star } from './FavoriteButton.jsx'
 import { useFavorites } from './favorites.js'
-import { formatCompact, formatUsd } from './format.js'
+import { formatCash, formatVolume } from './format.js'
 import HeatMap from './HeatMap.jsx'
 import MarketPulse from './MarketPulse.jsx'
 import MarketTable from './MarketTable.jsx'
@@ -19,13 +20,14 @@ function useSnapshot(tickers) {
   const [snapshot, setSnapshot] = useState(tickers)
   const latest = useRef(tickers)
   const count = Object.keys(tickers).length
+  const currency = useCurrency()
 
   useEffect(() => { latest.current = tickers }, [tickers])
   useEffect(() => {
     setSnapshot(latest.current)
     const timer = setInterval(() => setSnapshot(latest.current), SNAPSHOT_MS)
     return () => clearInterval(timer)
-  }, [count])
+  }, [count, currency])
 
   return snapshot
 }
@@ -39,7 +41,7 @@ function Movers({ title, coins, candles, empty }) {
           <li key={symbol}>
             <a href={`#/${symbol}`} className="-mx-2 flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-fill">
               <CoinLogo symbol={symbol} size={36} />
-              <span className="min-w-0 grow"><span className="block truncate font-semibold">{coinName(symbol)}</span> <span className="block text-sm text-muted tabular-nums">{formatUsd(price)}</span></span>
+              <span className="min-w-0 grow"><span className="block truncate font-semibold">{coinName(symbol)}</span> <span className="block text-sm text-muted tabular-nums">{formatCash(price)}</span></span>
               <span className="hidden sm:block"><Sparkline candles={candles[symbol]} width={64} /></span>
               <span className="w-24 text-right font-semibold"><Change value={change} /></span>
             </a>
@@ -60,7 +62,7 @@ function Favorites({ coins, candles }) {
           <li key={symbol}>
             <a href={`#/${symbol}`} className="panel flex items-center gap-3 p-4 transition-colors hover:bg-fill">
               <CoinLogo symbol={symbol} size={40} />
-              <span className="min-w-0 grow"><span className="block truncate font-semibold">{coinName(symbol)}</span> <span className="block text-sm text-muted tabular-nums">{formatUsd(price)}</span></span>
+              <span className="min-w-0 grow"><span className="block truncate font-semibold">{coinName(symbol)}</span> <span className="block text-sm text-muted tabular-nums">{formatCash(price)}</span></span>
               <span className="text-right text-sm font-semibold"><Sparkline candles={candles[symbol]} width={72} /><span className="mt-1 block"><Change value={change} /></span></span>
             </a>
           </li>
@@ -70,7 +72,7 @@ function Favorites({ coins, candles }) {
   )
 }
 
-export default function Market({ symbols, tickers }) {
+export default function Market({ symbols, tickers, rate }) {
   const snapshot = useSnapshot(tickers)
   const candles = useCandles(symbols, 'WEEK')
   const coins = symbols.filter((s) => tickers[s]).map((s) => ({ symbol: s, ...tickers[s] }))
@@ -87,8 +89,9 @@ export default function Market({ symbols, tickers }) {
           <h2 className="text-4xl leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-6xl 2xl:text-7xl">
             {loading ? 'Φόρτωση τιμών…' : `${main.length} από τα ${coins.length} νομίσματα ${main.length === 1 ? verb.replace(/ουν$/, 'ει') : verb}`}
           </h2>
+          {rate && <p className="w-full text-muted tabular-nums min-[90rem]:hidden">Ισοτιμία: {rate}</p>}
           <dl className="flex gap-8 text-sm text-muted">
-            {[['Άνοδος', rising.length], ['Πτώση', falling.length], ['Όγκος 24ώρου', `${formatCompact(coins.reduce((sum, c) => sum + c.volume, 0))} $`]].map(([label, value]) => (
+            {[['Άνοδος', rising.length], ['Πτώση', falling.length], ['Όγκος 24ώρου', formatVolume(coins.reduce((sum, c) => sum + c.volume, 0))]].map(([label, value]) => (
               <div key={label}><dt>{label}</dt><dd className="text-2xl font-semibold whitespace-nowrap text-ink tabular-nums">{loading ? '–' : value}</dd></div>
             ))}
           </dl>
