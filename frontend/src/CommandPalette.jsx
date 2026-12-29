@@ -4,7 +4,7 @@ import CoinLogo from './CoinLogo.jsx'
 import { coinName, ticker } from './coins.js'
 import { formatUsd } from './format.js'
 
-const PAGES = [{ href: '#/', label: 'Αγορά' }, { href: '#/compare', label: 'Σύγκριση' }]
+const PAGES = [{ href: '#/', label: 'Αγορά' }, { href: '#/compare', label: 'Σύγκριση' }, { href: '#/dca', label: 'Υπολογισμός DCA' }]
 const plain = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '') // χωρίς τόνους
 
 // Αναζήτηση από παντού: Ctrl+K, βέλη και Enter

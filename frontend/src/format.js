@@ -28,6 +28,8 @@ export function formatPrice(v, digits) {
 }
 
 export const formatUsd = (v, digits = digitsFor(v)) => (valid(v) ? `${formatPrice(v, digits)} $` : '–')
+// Ποσά με λεπτά μόνο όπου έχουν σημασία: 1.850 $, αλλά 1.962,50 $
+export const formatMoney = (v) => formatUsd(v, Math.round(v * 100) % 100 === 0 ? 0 : 2)
 export const formatChange = (v) => (valid(v) ? signedPercent.format(v) : '–')
 export const formatChangeShort = (v) => (valid(v) ? shortSignedPercent.format(v) : '–')
 export const formatPercent = (v) => (valid(v) ? percent.format(v) : '–')

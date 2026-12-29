@@ -43,4 +43,10 @@ public class MarketController {
                                    @RequestParam(defaultValue = "0") int warmup) {
         return market.getCandles(symbol, range.interval, range.limit + Math.clamp(warmup, 0, MAX_WARMUP));
     }
+
+    // Όλο το ημερήσιο ιστορικό, για τον υπολογισμό DCA
+    @GetMapping("/history/{symbol}")
+    public List<Candle> getHistory(@PathVariable String symbol) {
+        return market.getDailyHistory(symbol);
+    }
 }
