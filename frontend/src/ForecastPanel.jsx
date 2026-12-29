@@ -32,7 +32,7 @@ export default function ForecastPanel({ symbol, price, digits, selected, onSelec
         <button type="button" onClick={() => { setResults({}); onSelect(null); setRequest((n) => n + 1) }}
           className="h-9 cursor-pointer rounded-md border border-line px-3 text-sm hover:bg-page">Νέος υπολογισμός</button>
       </div>
-      <div className="mt-3 overflow-x-auto">
+      <div className="relative mt-3 overflow-x-auto">
         <table className="w-full text-right text-sm tabular-nums">
           <thead className="text-muted">
             <tr>

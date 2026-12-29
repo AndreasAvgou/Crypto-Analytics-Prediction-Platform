@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { fetchCandles } from './api.js'
 
-const REFRESH_MS = 5 * 60 * 1000
 const PARALLEL = 3 // Λίγα αιτήματα μαζί, ώστε να μην καθυστερεί το κεντρικό γράφημα
+const EMPTY = {}
 const cache = {} // Μόνο στη μνήμη, για να μην αδειάζουν τα μικρά γραφήματα στην αλλαγή σελίδας
 
-// Τα κεριά όλων των νομισμάτων για ένα διάστημα, με ανανέωση κάθε 5 λεπτά
-export function useCandles(symbols, range) {
-  const [candles, setCandles] = useState(cache[range] ?? {})
+// Τα κεριά όλων των νομισμάτων για ένα διάστημα, με ανανέωση κάθε 5 λεπτά αν δεν οριστεί αλλιώς
+export function useCandles(symbols, range, refreshMs = 5 * 60 * 1000) {
+  const [, redraw] = useState(0)
 
   useEffect(() => {
     let stopped = false
@@ -19,15 +19,15 @@ export function useCandles(symbols, range) {
           const rows = await fetchCandles(s, range).catch(() => null)
           if (!rows?.length || stopped) continue
           cache[range] = { ...cache[range], [s]: rows }
-          setCandles(cache[range])
+          redraw((n) => n + 1)
         }
       }
       for (let i = 0; i < PARALLEL; i++) worker()
     }
     load()
-    const timer = setInterval(load, REFRESH_MS)
+    const timer = setInterval(load, refreshMs)
     return () => { stopped = true; clearInterval(timer) }
-  }, [symbols, range])
+  }, [symbols, range, refreshMs])
 
-  return candles
+  return cache[range] ?? EMPTY
 }

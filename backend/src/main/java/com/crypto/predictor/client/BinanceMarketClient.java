@@ -19,7 +19,8 @@ public class BinanceMarketClient {
                 });
         return rows.stream()
                 .map(row -> new Candle(((Number) row.get(0)).longValue() / 1000,
-                        number(row.get(1)), number(row.get(2)), number(row.get(3)), number(row.get(4)), number(row.get(5))))
+                        number(row.get(1)), number(row.get(2)), number(row.get(3)), number(row.get(4)), number(row.get(5)),
+                        number(row.get(7))))
                 .toList();
     }
 
