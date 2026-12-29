@@ -47,7 +47,7 @@ export default function Compare({ symbols, selected, tickers, theme, onChange })
 
   return (
     <main className="space-y-5">
-      <section className="rounded-3xl bg-surface p-4 sm:p-5">
+      <section className="panel p-4 sm:p-5">
         <div className="mb-4">
           <h2 className="text-2xl font-bold">Σύγκριση νομισμάτων</h2>
           <p className="text-sm text-muted">Μεταβολή κάθε νομίσματος από την αρχή του διαστήματος.</p>
@@ -56,7 +56,7 @@ export default function Compare({ symbols, selected, tickers, theme, onChange })
           <Segmented label="Διάστημα" options={RANGES} value={range} onChange={setRange} />
           <select value="" disabled={selected.length >= MAX_COINS} aria-label="Προσθήκη νομίσματος"
             onChange={(e) => onChange([...selected, e.target.value])}
-            className="h-10 cursor-pointer rounded-xl bg-page px-3 text-sm disabled:cursor-default disabled:text-muted">
+            className="h-10 cursor-pointer rounded-xl bg-fill px-3 text-sm disabled:cursor-default disabled:text-muted">
             <option value="" disabled>{selected.length >= MAX_COINS ? `Έως ${MAX_COINS} νομίσματα` : 'Προσθήκη νομίσματος…'}</option>
             {symbols.filter((s) => !selected.includes(s)).map((s) => <option key={s} value={s}>{coinName(s)} ({ticker(s)})</option>)}
           </select>
@@ -69,7 +69,7 @@ export default function Compare({ symbols, selected, tickers, theme, onChange })
         ))}
       </section>
 
-      <section className="relative overflow-x-auto rounded-3xl bg-surface p-4 sm:p-5">
+      <section className="relative overflow-x-auto panel p-4 sm:p-5">
         <table className="w-full text-right text-sm tabular-nums">
           <thead className="text-muted">
             <tr>
@@ -94,7 +94,7 @@ export default function Compare({ symbols, selected, tickers, theme, onChange })
                   <td className="pl-4">
                     {selected.length > 1 && (
                       <button type="button" aria-label={`Αφαίρεση ${coinName(s)}`} onClick={() => onChange(selected.filter((x) => x !== s))}
-                        className="h-9 cursor-pointer rounded-xl bg-page px-3 text-xs hover:bg-line">Αφαίρεση</button>
+                        className="h-9 cursor-pointer rounded-xl bg-fill px-3 text-xs hover:bg-fill-strong">Αφαίρεση</button>
                     )}
                   </td>
                 </tr>

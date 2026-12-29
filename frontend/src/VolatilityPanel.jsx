@@ -17,7 +17,7 @@ function LevelMeter({ symbol, level }) {
   return (
     <div>
       <div className="flex h-3 max-w-xs gap-1" aria-hidden="true">
-        {LEVELS.map((label, i) => <span key={label} className={`grow rounded-full ${i <= step ? 'bg-ink' : 'bg-line'}`} />)}
+        {LEVELS.map((label, i) => <span key={label} className={`grow rounded-full ${i <= step ? 'bg-accent' : 'bg-fill-strong'}`} />)}
       </div>
       <p className="mt-2.5"><span className="font-semibold">{LEVELS[step]}</span> <span className="text-muted">για το {coinName(symbol)}, με βάση το ιστορικό του έως έναν χρόνο πίσω.</span></p>
     </div>
@@ -47,29 +47,29 @@ export default function VolatilityPanel({ symbol, price, digits, shown, onToggle
   const outside = result && price && (price < result.low || price > result.high)
 
   return (
-    <section className="rounded-3xl bg-surface p-4 sm:p-5">
+    <section className="panel @container p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold">Πόσο θα κινηθεί στις επόμενες 24 ώρες</h2>
         {result && (
           <button type="button" aria-pressed={shown} onClick={() => onToggle(shown ? null : { low: result.low, high: result.high })}
-            className={`h-10 cursor-pointer rounded-xl px-4 text-sm ${shown ? 'bg-ink text-page' : 'bg-page hover:bg-line'}`}>Στο γράφημα</button>
+            className={`h-10 cursor-pointer rounded-xl px-4 text-sm ${shown ? 'bg-ink text-page' : 'bg-fill hover:bg-fill-strong'}`}>Στο γράφημα</button>
         )}
       </div>
       {!result ? <p className="py-6 text-sm text-muted">{error ?? 'Υπολογισμός…'}</p> : (
         <>
-          <div className="mt-5 grid items-end gap-x-10 gap-y-6 text-sm lg:grid-cols-[1.3fr_1fr]">
+          <div className="mt-5 grid items-end gap-x-10 gap-y-6 text-sm @2xl:grid-cols-[1.3fr_1fr]">
             <div className="tabular-nums">
               <div className="flex justify-between gap-4">
                 {[['Κάτω όριο', result.low], ['Πάνω όριο', result.high]].map(([label, value], i) => (
                   <p key={label} className={i ? 'text-right' : ''}>
                     <span className="text-muted">{label}</span>
-                    <span className="block text-2xl leading-tight font-bold sm:text-3xl">{formatUsd(value, digits)}</span>
+                    <span className="block text-xl leading-tight font-semibold whitespace-nowrap @md:text-2xl @2xl:text-3xl">{formatUsd(value, digits)}</span>
                     <span className="text-muted">{formatChangeShort(value / result.price - 1)}</span>
                   </p>
                 ))}
               </div>
-              <div className="relative mt-4 h-2 rounded-full bg-series/30">
-                <div className="absolute top-1/2 h-5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink transition-[left] duration-500"
+              <div className="relative mt-4 h-2 rounded-full bg-linear-to-r from-accent/15 via-accent to-accent/15">
+                <div className="absolute top-1/2 h-5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink ring-4 ring-surface transition-[left] duration-500"
                   style={{ left: `${Math.min(100, Math.max(0, position))}%` }} />
               </div>
               <p className="mt-2.5 text-muted">{outside ? 'Η τιμή έχει ήδη βγει από τα όρια.' : 'Η γραμμή δείχνει πού είναι τώρα η τιμή.'}</p>

@@ -32,9 +32,10 @@ export function rsi(values, size) {
 
 const closes = (candles) => candles.map((c) => c.close)
 
+// Η τιμή έχει το χρώμα του νομίσματος, οπότε οι μέσοι όροι είναι ουδέτεροι, για να μη μοιάζουν ποτέ μαζί της
 export const INDICATORS = [
   { id: 'volume', label: 'Όγκος', title: 'Αξία συναλλαγών σε κάθε κερί', color: '--muted', values: (candles) => candles.map((c) => c.quoteVolume) },
-  { id: 'ma20', label: 'MA 20', title: 'Κινητός μέσος: μέση τιμή των τελευταίων 20 κεριών', color: '--line-2', values: (candles) => movingAverage(closes(candles), 20) },
-  { id: 'ma50', label: 'MA 50', title: 'Κινητός μέσος: μέση τιμή των τελευταίων 50 κεριών', color: '--line-3', values: (candles) => movingAverage(closes(candles), 50) },
+  { id: 'ma20', label: 'MA 20', title: 'Κινητός μέσος: μέση τιμή των τελευταίων 20 κεριών', color: '--ink', values: (candles) => movingAverage(closes(candles), 20) },
+  { id: 'ma50', label: 'MA 50', title: 'Κινητός μέσος: μέση τιμή των τελευταίων 50 κεριών', color: '--muted', dashed: true, values: (candles) => movingAverage(closes(candles), 50) },
   { id: 'rsi', label: 'RSI 14', title: 'Ένταση ανόδου ή πτώσης, από 0 έως 100. Πάνω από 70 θεωρείται υπεραγορασμένο, κάτω από 30 υπερπουλημένο.', color: '--rsi', values: (candles) => rsi(closes(candles), 14) },
 ]

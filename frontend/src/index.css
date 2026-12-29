@@ -3,17 +3,21 @@
 
 :root {
   color-scheme: light;
-  --page: #ffffff;
-  --surface: #f5f5f3;
-  --ink: #141414;
-  --muted: #62625e;
-  --line: #e3e3df;
+  --panel: rgb(255 255 255 / 0.72);
+  --edge: rgb(255 255 255 / 0.9);
+  --shade: 0 1px 2px rgb(20 28 45 / 0.05), 0 12px 32px -12px rgb(20 28 45 / 0.12);
+  --glow: 38%;
+  --page: #f3f4f7;
+  --surface: #ffffff;
+  --ink: #0e1116;
+  --muted: #5a6070;
+  --line: #e2e5ea;
   --series: #257de0;
   --good: #0a8f2c;
   --critical: #dc3c3d;
   /* Χάρτης αγοράς: άνοδος, καμία μεταβολή, πτώση */
   --up: #3fbd66;
-  --flat: #e4e4e0;
+  --flat: #e3e6eb;
   --down: #f27b76;
   /* Γραμμές γραφημάτων, με σταθερή σειρά */
   --line-1: #257de0;
@@ -22,22 +26,24 @@
   --line-4: #f2a600;
   --line-5: #ee7fac;
   --rsi: #6a4ce2;
-  /* Κεφαλίδα αγοράς, με άσπρα γράμματα */
-  --mood-up: #0b7a43;
-  --mood-down: #b92b32;
-  --mood-flat: #3b3f46;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0f1011;
-  --surface: #1a1b1d;
-  --ink: #efefef;
-  --muted: #a2a2a0;
-  --line: #2f3133;
+  --panel: rgb(255 255 255 / 0.045);
+  --edge: rgb(255 255 255 / 0.09);
+  --shade: 0 24px 48px -24px rgb(0 0 0 / 0.6);
+  --glow: 34%;
+  --page: #07080b;
+  --surface: #111318;
+  --ink: #f3f5f8;
+  --muted: #99a0ae;
+  --line: #242831;
+  --good: #22c55e;
+  --critical: #ff5a5f;
   --series: #338ced;
   --up: #147a3b;
-  --flat: #303235;
+  --flat: #272b34;
   --down: #b0343a;
   --line-1: #338ced;
   --line-2: #e76624;
@@ -45,12 +51,16 @@
   --line-4: #d28e05;
   --line-5: #e24d8b;
   --rsi: #9887ef;
-  --mood-up: #0a6638;
-  --mood-down: #96242b;
-  --mood-flat: #33373d;
 }
 
+/* Δηλώνεται ως χρώμα, ώστε το φως του φόντου να αλλάζει ομαλά από νόμισμα σε νόμισμα */
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #338ced; }
+:root { transition: --accent 900ms ease; }
+
 @theme inline {
+  --color-accent: var(--accent);
+  --color-fill: color-mix(in srgb, var(--ink) 7%, transparent);
+  --color-fill-strong: color-mix(in srgb, var(--ink) 13%, transparent);
   --font-sans: 'Commissioner Variable', system-ui, sans-serif;
   --color-page: var(--page);
   --color-surface: var(--surface);
@@ -65,6 +75,24 @@
 body {
   background: var(--page);
   color: var(--ink);
+  overflow-x: clip;
+}
+
+/* Φως από πάνω, στο χρώμα του νομίσματος ή της αγοράς. Σταθερό, χωρίς φίλτρα, για να μη βαραίνει η κύλιση. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60rem 34rem at 18% -8rem, color-mix(in oklab, var(--accent) var(--glow), transparent), transparent 70%),
+    radial-gradient(46rem 30rem at 92% -4rem, color-mix(in oklab, var(--accent) calc(var(--glow) * 0.55), transparent), transparent 70%);
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: 1.5rem;
+  box-shadow: inset 0 0 0 1px var(--edge), var(--shade);
 }
 
 :focus-visible {
@@ -74,15 +102,33 @@ body {
 
 ::selection { background: color-mix(in srgb, var(--series) 35%, transparent); }
 
-/* Χρωματιστή κεφαλίδα: η λάμψη της τιμής παίρνει το χρώμα των γραμμάτων */
-.band { --good: currentColor; --critical: currentColor; }
-.band :focus-visible, .band:focus-visible { outline-color: currentColor; }
+/* Ψηφία που κυλούν: κάθε ψηφίο είναι μια στήλη 0-9 που μετακινείται */
+.roll { display: inline-flex; height: 1.2em; padding-right: 0.08em; line-height: 1.2; overflow: hidden; font-variant-numeric: tabular-nums; }
+.roll-digit { display: block; }
+.roll-digit > span { display: block; height: 1.2em; }
 
-/* Σύντομη λάμψη όταν αλλάζει η τιμή */
-@keyframes flash-up { from { background: color-mix(in srgb, var(--good) 28%, transparent); } }
-@keyframes flash-down { from { background: color-mix(in srgb, var(--critical) 28%, transparent); } }
+.skeleton { border-radius: 0.75rem; background: var(--color-fill); }
+
+dialog::backdrop { background: rgb(5 7 11 / 0.55); backdrop-filter: blur(6px); }
+
+.hero-logo { view-transition-name: coin-logo; }
+::view-transition-group(coin-logo) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pulse { 50% { opacity: 0.45; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .flash-up { animation: flash-up 600ms ease-out; }
-  .flash-down { animation: flash-down 600ms ease-out; }
+  .roll-digit { transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .skeleton { animation: pulse 1.6s ease-in-out infinite; }
+  .rise > * { animation: rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .rise > :nth-child(2) { animation-delay: 60ms; }
+  .rise > :nth-child(3) { animation-delay: 120ms; }
+  .rise > :nth-child(n + 4) { animation-delay: 180ms; }
+  .glide { transition: left 700ms cubic-bezier(0.2, 0.8, 0.2, 1), top 700ms cubic-bezier(0.2, 0.8, 0.2, 1), width 700ms cubic-bezier(0.2, 0.8, 0.2, 1), height 700ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { transition: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

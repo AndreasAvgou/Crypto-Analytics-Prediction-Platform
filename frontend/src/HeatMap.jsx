@@ -30,8 +30,8 @@ function Tile({ tile, live, onHover, onLeave }) {
   return (
     <a href={`#/${tile.symbol}`} aria-label={`${coinName(tile.symbol)}, ${formatChange(live?.change)} σε 24 ώρες, όγκος ${formatCompact(live?.volume)} $`}
       onPointerMove={(e) => onHover(tile, e)} onPointerLeave={onLeave} onFocus={() => onHover(tile)} onBlur={onLeave}
-      className="absolute flex flex-col items-center justify-center overflow-hidden rounded-xl leading-tight whitespace-nowrap transition-colors duration-500 hover:z-10 hover:outline-2 hover:outline-ink focus-visible:z-10"
-      style={{ left: tile.x, top: tile.y, width: w, height: h, background: tileColor(live?.change) }}>
+      className="absolute flex flex-col items-center justify-center overflow-hidden glide rounded-xl leading-tight whitespace-nowrap shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] hover:z-10 hover:outline-2 hover:outline-ink focus-visible:z-10"
+      style={{ left: tile.x, top: tile.y, width: w, height: h, backgroundColor: tileColor(live?.change) }}>
       {showLogo && <CoinLogo symbol={tile.symbol} size={logo} className="mb-1.5 shadow-[0_0_0_1px_rgb(128_128_128/0.35)]" />}
       {showName && <span className="font-bold" style={{ fontSize: size }}>{name}</span>}
       {showChange
@@ -44,7 +44,7 @@ function Tile({ tile, live, onHover, onLeave }) {
 function Tooltip({ hover, live, width }) {
   const left = hover.x + 14 + TOOLTIP_W > width ? Math.max(0, hover.x - TOOLTIP_W - 14) : hover.x + 14
   return (
-    <div className="pointer-events-none absolute z-20 rounded-2xl bg-page p-4 text-sm shadow-xl ring-1 ring-line"
+    <div className="pointer-events-none absolute z-20 rounded-2xl bg-surface p-4 text-sm shadow-xl ring-1 ring-line"
       style={{ left, top: hover.y + 14, width: TOOLTIP_W }}>
       <p className="font-semibold">{coinName(hover.symbol)}</p>
       <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 [&>dd]:text-right [&>dd]:tabular-nums [&>dt]:text-muted">
@@ -84,7 +84,7 @@ export default function HeatMap({ symbols, sizes, tickers }) {
   }
 
   return (
-    <section className="rounded-3xl bg-surface p-4 sm:p-5">
+    <section className="panel p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div>
           <h2 className="text-2xl font-bold">Χάρτης αγοράς</h2>

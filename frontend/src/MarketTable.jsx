@@ -33,11 +33,11 @@ export default function MarketTable({ symbols, snapshot, tickers, candles }) {
   const toggle = (id) => setSort((c) => (c.id === id ? { id, dir: -c.dir } : { id, dir: id === 'name' ? 1 : -1 }))
 
   return (
-    <section className="rounded-3xl bg-surface p-4 sm:p-5">
+    <section className="panel p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-bold">Όλα τα νομίσματα</h2>
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Αναζήτηση σε ${symbols.length} νομίσματα`}
-          aria-label="Αναζήτηση νομίσματος" className="h-10 w-64 max-w-full rounded-xl bg-page px-4 text-sm placeholder:text-muted" />
+          aria-label="Αναζήτηση νομίσματος" className="h-10 w-64 max-w-full rounded-xl bg-fill px-4 text-sm placeholder:text-muted" />
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-right text-sm tabular-nums">
@@ -58,7 +58,7 @@ export default function MarketTable({ symbols, snapshot, tickers, candles }) {
             {rows.map(({ s }) => {
               const live = tickers[s]
               return (
-                <tr key={s} className="relative border-t border-line hover:bg-page">
+                <tr key={s} className="relative border-t border-line transition-colors hover:bg-fill">
                   <td className="py-2.5 pr-2 text-left">
                     <a href={`#/${s}`} className="inline-flex items-center gap-3 after:absolute after:inset-0">
                       <CoinLogo symbol={s} size={32} />
