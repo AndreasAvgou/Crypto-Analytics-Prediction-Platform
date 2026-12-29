@@ -30,6 +30,8 @@ docker compose up -d --build
 
 The app is at http://localhost:8012. All ports listen on this computer only, and there is no login. Prices come straight from the Binance public API; the app does not store them.
 
+Two more public sources are used, without an account, and are kept only in memory: the fear and greed index from [Alternative.me](https://alternative.me/crypto/fear-and-greed-index/), which must be credited next to the data, and Greek headlines from the Google News feed, whose terms allow **personal, non-commercial use only**. Remove the news before you publish the app or offer it to others.
+
 Trained models are not in the repository. After the first start, train them once (for all 50 coins this can take an hour or more; add `--symbols BTCUSDT ETHUSDT` to train only some). Price history is downloaded from Binance and is not saved. Coins with less than a year of history are skipped:
 
 ```

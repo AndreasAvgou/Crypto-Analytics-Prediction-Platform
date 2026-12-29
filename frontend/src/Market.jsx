@@ -9,6 +9,8 @@ import { formatCash, formatVolume } from './format.js'
 import HeatMap from './HeatMap.jsx'
 import MarketPulse from './MarketPulse.jsx'
 import MarketTable from './MarketTable.jsx'
+import News from './News.jsx'
+import Sentiment from './Sentiment.jsx'
 import Sparkline from './Sparkline.jsx'
 import { useCandles } from './useCandles.js'
 
@@ -72,7 +74,7 @@ function Favorites({ coins, candles }) {
   )
 }
 
-export default function Market({ symbols, tickers, rate }) {
+export default function Market({ symbols, tickers, rate, theme }) {
   const snapshot = useSnapshot(tickers)
   const candles = useCandles(symbols, 'WEEK')
   const coins = symbols.filter((s) => tickers[s]).map((s) => ({ symbol: s, ...tickers[s] }))
@@ -106,6 +108,8 @@ export default function Market({ symbols, tickers, rate }) {
           <Movers title="Μεγαλύτερη πτώση" coins={falling.slice(0, MOVERS)} candles={candles} empty={loading ? 'Φόρτωση…' : 'Κανένα δεν πέφτει.'} />
         </div>
       </div>
+      <Sentiment theme={theme} />
+      <News />
       <MarketTable symbols={symbols} snapshot={snapshot} tickers={tickers} candles={candles} />
     </main>
   )

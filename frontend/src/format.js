@@ -46,6 +46,13 @@ export const formatTime = (s) => time.format(s * 1000)
 export const formatDay = (s) => day.format(s * 1000)
 export const formatMonth = (s) => month.format(s * 1000)
 
+const ago = new Intl.RelativeTimeFormat('el-GR', { numeric: 'auto' })
+export function formatAgo(s) {
+  const minutes = Math.max(0, Math.round(Date.now() / 60000 - s / 60))
+  if (minutes < 60) return ago.format(-minutes, 'minute')
+  return minutes < 24 * 60 ? ago.format(-Math.round(minutes / 60), 'hour') : ago.format(-Math.round(minutes / 1440), 'day')
+}
+
 // Ποσό όπως γράφεται στα ελληνικά (1.500,25), αλλά δεκτό και το 0.5. Επιστρέφει NaN αν δεν είναι αριθμός.
 export function parseAmount(text) {
   let clean = String(text).replace(/\s/g, '')

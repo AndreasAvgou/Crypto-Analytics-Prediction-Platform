@@ -15,6 +15,12 @@ const COINS = {
 export const ticker = (symbol) => symbol.replace(/USDT$/, '')
 export const coinName = (symbol) => COINS[ticker(symbol)]?.[0] ?? ticker(symbol)
 
+// Πώς γράφεται στους τίτλους ειδήσεων, όπου διαφέρει από το όνομα της εφαρμογής
+const NEWS_NAMES = {
+  ETH: ['Ethereum', 'Ether'], TRX: ['TRON', 'Tron'], NEAR: ['NEAR Protocol', 'Near Protocol'], GRAM: ['Toncoin', 'Gram'], PUMP: ['Pump.fun'],
+}
+export const newsNames = (symbol) => NEWS_NAMES[ticker(symbol)] ?? [coinName(symbol)]
+
 function luminance([r, g, b]) {
   const [lr, lg, lb] = [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
   return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb
