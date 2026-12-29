@@ -46,3 +46,7 @@ docker compose exec ml-service python train.py --symbols LTCUSDT
 ```
 
 The models predict the next hourly close from the previous 60. Each is tested on the most recent 15% of its data and compared with predicting no change. None of them meaningfully beats that baseline, so do not use them for trading.
+
+# Credits
+
+Coin logos come from [web3icons](https://github.com/0xa3k5/web3icons) (MIT) and are trademarks of their projects. Coins without a logo show their first letter; to add one, put `SYMBOL.svg` in `frontend/src/logos`. The typeface is [Commissioner](https://github.com/kosbarts/Commissioner) (OFL).

@@ -19,7 +19,7 @@ function comparedCoins(page, symbols) {
 function NavLink({ href, active, children }) {
   return (
     <a href={href} aria-current={active ? 'page' : undefined}
-      className={`rounded-md px-3 py-1.5 transition-colors ${active ? 'bg-ink text-surface' : 'text-muted hover:text-ink'}`}>
+      className={`rounded-xl px-4 py-2 font-medium transition-colors ${active ? 'bg-ink text-page' : 'text-muted hover:bg-surface hover:text-ink'}`}>
       {children}
     </a>
   )
@@ -67,12 +67,12 @@ export default function App() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
       <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <h1 className="flex items-center gap-2 text-lg font-semibold">
-            <img src="/icon.svg" alt="" className="size-7" />Crypto Analytics
+        <div className="contents items-center gap-6 sm:flex">
+          <h1 className="flex items-center gap-2.5 text-xl font-bold">
+            <img src="/icon.svg" alt="" className="size-8" />Crypto Analytics
           </h1>
           {lastCoin && (
-            <nav aria-label="Σελίδες" className="flex gap-1 text-sm">
+            <nav aria-label="Σελίδες" className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
               <NavLink href="#/" active={!onCoin && !onCompare}>Αγορά</NavLink>
               <NavLink href={`#/${lastCoin}`} active={onCoin}>Νομίσματα</NavLink>
               <NavLink href="#/compare" active={onCompare}>Σύγκριση</NavLink>
@@ -86,8 +86,13 @@ export default function App() {
               {connected ? 'Ζωντανά' : 'Σύνδεση…'}
             </span>
           )}
-          <button type="button" onClick={toggleTheme} className="h-9 cursor-pointer rounded-md border border-line bg-surface px-3">
-            {theme === 'dark' ? 'Φωτεινό' : 'Σκούρο'}
+          <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Φωτεινό θέμα' : 'Σκούρο θέμα'} title={theme === 'dark' ? 'Φωτεινό θέμα' : 'Σκούρο θέμα'}
+            className="grid size-10 cursor-pointer place-items-center rounded-xl bg-surface hover:bg-line">
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {theme === 'dark'
+                ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>
+                : <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />}
+            </svg>
           </button>
         </div>
       </header>

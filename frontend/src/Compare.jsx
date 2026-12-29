@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import Change from './Change.jsx'
 import { coinName, ticker } from './coins.js'
+import CoinLogo from './CoinLogo.jsx'
 import CompareChart from './CompareChart.jsx'
 import { formatDate, formatUsd } from './format.js'
 import { inRange, RANGES, withPrice } from './ranges.js'
@@ -46,16 +47,16 @@ export default function Compare({ symbols, selected, tickers, theme, onChange })
 
   return (
     <main className="space-y-5">
-      <section className="rounded-lg border border-line bg-surface p-4 sm:p-5">
+      <section className="rounded-3xl bg-surface p-4 sm:p-5">
         <div className="mb-4">
-          <h2 className="font-semibold">Σύγκριση νομισμάτων</h2>
+          <h2 className="text-2xl font-bold">Σύγκριση νομισμάτων</h2>
           <p className="text-sm text-muted">Μεταβολή κάθε νομίσματος από την αρχή του διαστήματος.</p>
         </div>
         <div className="mb-3 flex flex-wrap items-center gap-3">
           <Segmented label="Διάστημα" options={RANGES} value={range} onChange={setRange} />
           <select value="" disabled={selected.length >= MAX_COINS} aria-label="Προσθήκη νομίσματος"
             onChange={(e) => onChange([...selected, e.target.value])}
-            className="h-9 cursor-pointer rounded-md border border-line bg-surface px-3 text-sm disabled:cursor-default disabled:text-muted">
+            className="h-10 cursor-pointer rounded-xl bg-page px-3 text-sm disabled:cursor-default disabled:text-muted">
             <option value="" disabled>{selected.length >= MAX_COINS ? `Έως ${MAX_COINS} νομίσματα` : 'Προσθήκη νομίσματος…'}</option>
             {symbols.filter((s) => !selected.includes(s)).map((s) => <option key={s} value={s}>{coinName(s)} ({ticker(s)})</option>)}
           </select>
@@ -68,7 +69,7 @@ export default function Compare({ symbols, selected, tickers, theme, onChange })
         ))}
       </section>
 
-      <section className="relative overflow-x-auto rounded-lg border border-line bg-surface p-4 sm:p-5">
+      <section className="relative overflow-x-auto rounded-3xl bg-surface p-4 sm:p-5">
         <table className="w-full text-right text-sm tabular-nums">
           <thead className="text-muted">
             <tr>
@@ -81,10 +82,10 @@ export default function Compare({ symbols, selected, tickers, theme, onChange })
             {selected.map((s) => {
               const line = lines.find((l) => l.symbol === s)
               return (
-                <tr key={s} className="h-11 border-t border-line">
+                <tr key={s} className="h-14 border-t border-line">
                   <td className="text-left whitespace-nowrap">
                     <span aria-hidden="true" className="mr-2 inline-block h-1 w-4 rounded-full align-middle" style={{ background: `var(--line-${colors[s]})` }} />
-                    <a href={`#/${s}`} className="hover:underline"><span className="font-semibold">{coinName(s)}</span> <span className="text-xs text-muted">{ticker(s)}</span></a>
+                    <a href={`#/${s}`} className="inline-flex items-center gap-2.5 align-middle hover:underline"><CoinLogo symbol={s} size={30} /><span className="font-semibold">{coinName(s)}</span> <span className="text-xs text-muted">{ticker(s)}</span></a>
                   </td>
                   <td className="pl-4 whitespace-nowrap">{formatUsd(tickers[s]?.price)}</td>
                   <td className="pl-4"><Change value={line?.points.at(-1).value} /></td>
@@ -93,7 +94,7 @@ export default function Compare({ symbols, selected, tickers, theme, onChange })
                   <td className="pl-4">
                     {selected.length > 1 && (
                       <button type="button" aria-label={`Αφαίρεση ${coinName(s)}`} onClick={() => onChange(selected.filter((x) => x !== s))}
-                        className="h-8 cursor-pointer rounded-md border border-line px-3 text-xs hover:bg-page">Αφαίρεση</button>
+                        className="h-9 cursor-pointer rounded-xl bg-page px-3 text-xs hover:bg-line">Αφαίρεση</button>
                     )}
                   </td>
                 </tr>
