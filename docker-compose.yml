@@ -7,7 +7,7 @@ services:
       - "127.0.0.1:8011:8000" # Η 8000 χρησιμοποιείται από άλλο container
     volumes:
       - ./ml-service/models:/app/models
-    restart: always
+    restart: unless-stopped
 
   # 2. Logic Layer: Spring Boot 4 (Java 25)
   backend:
@@ -19,7 +19,7 @@ services:
       - ml-service
     environment:
       - ML_SERVICE_URL=http://ml-service:8000
-    restart: on-failure
+    restart: unless-stopped
 
   # 3. Presentation Layer: React Frontend
   frontend:

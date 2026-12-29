@@ -25,6 +25,8 @@ public class MarketController {
         }
     }
 
+    private static final int MAX_WARMUP = 500;
+
     private final BinanceMarketClient market;
 
     @Value("${app.symbols}")
@@ -35,8 +37,10 @@ public class MarketController {
         return symbols.stream().map(String::trim).toList();
     }
 
+    // warmup: επιπλέον κεριά πριν από το διάστημα, ώστε οι δείκτες να έχουν τιμή από την αρχή του
     @GetMapping("/candles/{symbol}")
-    public List<Candle> getCandles(@PathVariable String symbol, @RequestParam Range range) {
-        return market.getCandles(symbol, range.interval, range.limit);
+    public List<Candle> getCandles(@PathVariable String symbol, @RequestParam Range range,
+                                   @RequestParam(defaultValue = "0") int warmup) {
+        return market.getCandles(symbol, range.interval, range.limit + Math.clamp(warmup, 0, MAX_WARMUP));
     }
 }

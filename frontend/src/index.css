@@ -10,6 +10,17 @@
   --series: #257de0;
   --good: #0aac23;
   --critical: #dc3c3d;
+  /* Χάρτης αγοράς: άνοδος, καμία μεταβολή, πτώση */
+  --up: #5cc46a;
+  --flat: #ececec;
+  --down: #f08a86;
+  /* Γραμμές γραφημάτων, με σταθερή σειρά */
+  --line-1: #257de0;
+  --line-2: #f47230;
+  --line-3: #00b894;
+  --line-4: #f2a600;
+  --line-5: #ee7fac;
+  --rsi: #6a4ce2;
 }
 
 :root[data-theme="dark"] {
@@ -20,6 +31,15 @@
   --muted: #9c9c9c;
   --line: #303030;
   --series: #338ced;
+  --up: #12702a;
+  --flat: #2c2c2c;
+  --down: #9f2f30;
+  --line-1: #338ced;
+  --line-2: #e76624;
+  --line-3: #00a888;
+  --line-4: #d28e05;
+  --line-5: #e24d8b;
+  --rsi: #9887ef;
 }
 
 @theme inline {
