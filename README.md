@@ -1,6 +1,6 @@
 <div align="center">
   
-  <img width="596" height="300" alt="minara-ai-launches-prediction-copilot-bitcoin-1296x700" src="https://github.com/user-attachments/assets/f8152d57-877b-4a13-8306-9bfa28c6e9e0" />
+  <img width="800" height="300" alt="minara-ai-launches-prediction-copilot-bitcoin-1296x700" src="https://github.com/user-attachments/assets/f8152d57-877b-4a13-8306-9bfa28c6e9e0" />
 
 
 
